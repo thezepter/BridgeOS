@@ -7,49 +7,35 @@
   <title>BridgeOS · Star Citizen</title>
   <link rel="icon" type="image/svg+xml" href="/bridgeos.svg">
   <link rel="stylesheet" href="/panel.css">
+  <link rel="stylesheet" href="/dashboard.css">
   <script defer src="/app.js"></script>
+  <script defer src="/dashboard.js"></script>
 </head>
 <body>
 <main>
 <header>
   <div class="brand"><img src="/bridgeos.svg" alt=""><span>Bridge<b>OS</b></span></div>
-  <span class="game">STAR CITIZEN</span>
+  <span class="game">STAR CITIZEN</span><div id="alerts" aria-label="Warnleuchten"></div>
   <div class="spacer"></div>
   <span class="lamp" id="status" role="status">START</span>
   <button id="link" class="outline" aria-label="Verbinden"><i data-icon="link"></i><span>Verbinden</span></button>
+  <button id="options" title="Optionen" aria-label="Optionen"><i data-icon="settings"></i></button>
   <button id="full" aria-label="Vollbild" title="Vollbild"><i data-icon="full"></i><span hidden></span></button>
 </header>
-<section class="instruments">
- <article class="speed">
-   <div class="caption"><i data-icon="speed"></i><span id="instrument">Geschwindigkeit</span></div>
-   <div class="reading"><strong id="speed">—</strong><span id="unit">m/s</span></div>
-   <svg viewBox="0 0 300 48" preserveAspectRatio="none" class="plot" aria-hidden="true">
-     <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#48d6ff" stop-opacity=".33"/><stop offset="1" stop-color="#48d6ff" stop-opacity=".01"/></linearGradient></defs>
-     <path d="M0 10H300M0 28H300M0 46H300" stroke="#264253" stroke-dasharray="2 4"/>
-     <path id="area" fill="url(#wash)"/><path id="line" stroke="#68daff" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
-   </svg>
-   <div class="metrics" id="metrics"></div>
- </article>
- <article class="craft">
-   <div class="identity"><b id="ship">—</b><span id="mode"></span></div>
-   <div class="holo">
-    <img alt="Schiffsschema" src="/ship.svg">
-    <div class="side port"><i data-icon="shield"></i><strong id="shields">—</strong><small>Schilde</small></div>
-    <div class="side starboard"><i data-icon="hull"></i><strong id="hull">—</strong><small>Hülle</small></div>
-   </div>
-   <div class="position"><i data-icon="pin"></i><span id="location">—</span></div>
- </article>
- <article class="stores">
-   <div class="caption"><i data-icon="bars"></i><span id="resourceTitle">Reserven</span></div>
-   <div class="gauges" id="gauges"></div>
- </article>
-</section>
+<div id="tools" hidden>
+ <button id="addKey">+ Taste</button><button id="addPanel">+ Anzeige</button>
+ <button id="undo">Rückgängig</button><button id="pack">Anordnen</button>
+ <button id="restore">Standard</button>
+ <div class="spacer"></div><button id="done">Fertig</button>
+</div>
+<div id="viewport"><section id="keys" aria-label="Dashboard"></section></div>
 <nav aria-label="Profile">
  <div id="profiles"></div><div class="spacer"></div>
+ <button id="up" aria-label="Nach oben" hidden>▲</button>
+ <button id="down" aria-label="Nach unten" hidden>▼</button>
  <button id="auto" title="Profil bei Rollenwechsel automatisch wählen" aria-pressed="false"><i data-icon="auto"></i>Auto</button>
  <button id="edit" title="Tasten bearbeiten" aria-label="Tasten bearbeiten" aria-pressed="false"><i data-icon="edit"></i></button>
 </nav>
-<section id="keys" aria-label="Aktionen"></section>
 <footer>
   <i data-icon="target"></i><span id="message">Warte auf Verbindung</span>
   <span class="spacer"></span><span id="context"></span><time></time>
@@ -75,14 +61,24 @@
   <button class="text" id="quit">BridgeOS beenden</button>
  </div>
 </dialog>
+<dialog id="settings">
+ <div class="dialogHead"><h2>Optionen</h2><button class="close" aria-label="Schließen">×</button></div>
+ <label>Design<select id="theme"><option value="sim">BridgeOS SIM</option><option value="blue">BridgeOS Blue</option></select></label>
+ <label>Elementgröße<select id="density"><option value="compact">Kompakt</option><option value="normal">Normal</option><option value="large">Groß</option></select></label>
+ <label>Helligkeit <output id="brightnessValue"></output><input type="range" min="45" max="120" id="brightness"></label>
+ <label class="check"><input type="checkbox" id="blink">Warnleuchten sanft pulsieren lassen</label>
+ <small>Belegungen gelten für beide Designs. Positionen werden je Profil, Design und Raster auf diesem Gerät gespeichert.</small>
+ <button class="primary" id="apply">Fertig</button>
+</dialog>
 <dialog id="editor">
  <div class="dialogHead"><h2>Taste bearbeiten</h2><button class="close" aria-label="Schließen">×</button></div>
  <form id="assign">
-  <label>Aktion<select id="actionList"></select></label>
+  <label><span id="sourceTitle">Aktion</span><select id="actionList"></select></label>
   <label>Beschriftung<input id="label" maxlength="22" required></label>
   <label id="duration" hidden>Haltedauer in ms, 0 für Antippen<input id="hold" type="number" min="0" max="10000" value="0"></label>
+  <label>Format<select id="size"></select></label>
   <small>Die Belegung bleibt in diesem Browser gespeichert. Im Live-Betrieb stehen die vom Spiel gemeldeten Aktionen zur Auswahl.</small>
-  <div class="row"><button id="reset" type="button">Standard</button><button class="primary">Speichern</button></div>
+  <div class="row"><button id="reset" type="button">Standard</button><button id="remove" type="button">Entfernen</button><button class="primary">Speichern</button></div>
  </form>
 </dialog>
 <div id="toast" role="status" hidden></div>

@@ -5,6 +5,7 @@ function put(el, value) {
   if (el.textContent !== text) el.textContent = text;
 }
 const glyphs = {
+  settings:'M3 6h10m4 0h4M3 12h3m4 0h11M3 18h10m4 0h4M17 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M10 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   link:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
   full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
   speed:'M3 19a10 10 0 1 1 18 0ZM12 15l5-8M6 13H4m4-4L6 7m6 1V5m6 8h2',
@@ -157,31 +158,10 @@ function make(tag,parent,txt) {
   parent.append(node);
   return node;
 }
-function binding(slot) {
-  const standard=pages[page][2][slot], custom=saved[page+'-'+slot];
-  if (!custom || typeof custom.id!=='string') return [...standard,0];
-  const known=presets.get(custom.id);
-  return [custom.label,known?.[1]||'target',custom.id,known?.[3],custom.hold||0];
-}
-function choose(n) {
-  page=n;
-  $('keys').replaceChildren();
-  [...$('profiles').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===page)));
-  pages[page][2].forEach((_,i)=>{
-    const [label,glyph,id]=binding(i);
-    const btn=make('button',$('keys'));
-    btn.title=id;
-    btn.append(icon(glyph));
-    make('b',btn,label);
-    make('span',btn);
-    btn.onclick=()=>activate(i,btn);
-  });
-  renderKeys();
-}
 pages.forEach(([name,glyph],i)=>{
   const tab=make('button',$('profiles'));
   tab.append(icon(glyph),name);
-  tab.onclick=()=>{ choose(i);instruments(state.data); };
+  tab.onclick=()=>{choose(i);render();};
 });
 function autoProfile() {
   const d=state.data;
@@ -202,32 +182,6 @@ const words={
   MINING:'Bergbau',SALVAGE:'Bergung',INACTIVE:'Inaktiv',COMBAT:'Kampf',QUANTUM_NAVIGATION:'Quantum',
   'N/I':'Nicht verbaut',
 };
-function renderKeys(){
-  [...$('keys').children].forEach((btn,i)=>{
-    const [,,id,field,hold]=binding(i);
-    const value=state.data[field];
-    const demo=state.status==='demo';
-    const enabled=state.ready && actions.has(id) && value!=='N/I';
-    btn.disabled=!edit && !demo && !enabled;
-    btn.classList.toggle('on',['ON','DEPLOYED','LOCKED','OPENED'].includes(value));
-    const text=words[value] || value || (hold?hold+' ms':'Auslösen');
-    put(btn.lastChild,edit?'Bearbeiten':(btn.disabled&&!value?'Gesperrt':text));
-  });
-}
-async function activate(i,btn) {
-  if(edit) return startEdit(i);
-  if(busy || btn.disabled) return;
-  const [name,,id,,hold]=binding(i);
-  if(state.status==='demo') return toast('Demo · '+name+' · keine Spielaktion');
-  if(!state.ready || !actions.has(id)) return;
-  busy=true;
-  btn.classList.add('pending');
-  try {
-    await request('press',{epoch:state.epoch,id,hold});
-    toast(name+' bestätigt');
-  } catch(e) { toast(e.message); }
-  finally { btn.classList.remove('pending'); busy=false; }
-}
 $('auto').setAttribute('aria-pressed',String(follow));
 $('auto').onclick=()=>{
   follow=!follow;
@@ -237,109 +191,8 @@ $('auto').onclick=()=>{
   autoProfile();
   toast(follow?'Automatischer Profilwechsel aktiv':'Manuelle Profilwahl');
 };
-$('edit').onclick=()=>{
-  edit=!edit;
-  $('edit').setAttribute('aria-pressed',String(edit));
-  $('keys').classList.toggle('editing',edit);
-  renderKeys();
-  toast(edit?'Taste zum Bearbeiten wählen':'Bearbeitung beendet');
-};
-function startEdit(i) {
-  selected=i;
-  const [name,,id,,hold]=binding(i);
-  const list=$('actionList');
-  list.replaceChildren();
-  const ids=new Set([id,...presets.keys(),...actions.keys()]);
-  for(const key of ids) {
-    const text=presets.get(key)?.[0] || key;
-    list.add(new Option(text+(text!==key?' · '+key:''),key));
-  }
-  list.value=id;
-  $('label').value=name;
-  $('hold').value=hold;
-  $('duration').hidden=!actions.get(id)?.holdable;
-  $('editor').showModal();
-}
-$('actionList').onchange=()=>{
-  const id=$('actionList').value;
-  $('label').value=(presets.get(id)?.[0]||id.replace(/^v_/,'').replaceAll('_',' ')).slice(0,22);
-  $('duration').hidden=!actions.get(id)?.holdable;
-  $('hold').value=0;
-};
-function save(item) {
-  const key=page+'-'+selected;
-  if(item) saved[key]=item; else delete saved[key];
-  try { localStorage.setItem(storageKey,JSON.stringify(saved)); }
-  catch { toast('Nur für diese Sitzung gespeichert'); }
-  $('editor').close();
-  choose(page);
-}
-$('reset').onclick=()=>save(null);
-$('assign').onsubmit=e=>{
-  e.preventDefault();
-  const label=$('label').value.trim();
-  if(label) save({id:$('actionList').value,label,hold:$('duration').hidden?0:Number($('hold').value)});
-};
-
-let instrumentKind, points=[], lastPlot=0, meters=[], metrics=[];
-function instruments(d) {
-  const personal = page===4 || (!d.veh_name && d.heart_rate);
-  const kind=personal?'suit':page===2?'combat':'pilot';
-  if(kind!==instrumentKind) {
-    instrumentKind=kind;
-    points=[]; lastPlot=0;
-    put($('instrument'),personal?'Herzfrequenz':'Geschwindigkeit');
-    put($('unit'),personal?'BPM':'m/s');
-    put($('resourceTitle'),personal?'Vitalwerte':'Reserven');
-    $('metrics').replaceChildren();
-    $('gauges').replaceChildren();
-    const readings=personal?[['body_temp','Körper'],['gravity','Schwerkraft'],['crime_stat','CrimeStat']]:
-      page===2?[['wpn_ready_count','Bereit'],['wpn_decoys','Täuschkörper'],['wpn_noise','Störfelder']]:
-      [['alt','Höhe'],['heading','Kurs'],['g_current','G-Kraft']];
-    metrics=readings.map(([id,label])=>{
-      const wrap=make('div',$('metrics'));
-      make('small',wrap,label);
-      return [id,make('b',wrap)];
-    });
-    const tanks=personal?[['oxygen','Blutsauerstoff'],['health','Gesundheit'],['thirst','Flüssigkeit']]:
-      [['h2_fuel','Wasserstoff'],['qt_fuel','Quantum'],['boost','Boost']];
-    meters=tanks.map(([id,label])=>{
-      const wrap=make('div',$('gauges'));
-      make('span',wrap,label);
-      const n=make('b',wrap);
-      const bar=make('div',wrap);
-      bar.className='track';
-      return [id,n,make('div',bar)];
-    });
-    if(state.status==='demo'&&!personal) {
-      points=Array.from({length:80},(_,i)=>214+11*Math.sin((i-80)*.105)+4*Math.sin((i-80)*.26));
-    }
-  }
-  for(const [id,n] of metrics) put(n,d[id]);
-  for(const [id,n,bar] of meters) {
-    put(n,d[id]);
-    const val=parseFloat(d[id]);
-    bar.style.width=(Number.isFinite(val)?Math.min(100,Math.max(0,val)):0)+'%';
-    bar.parentElement.parentElement.classList.toggle('low',val<=20);
-  }
-  const speed=parseFloat(personal?d.heart_rate:d.speed);
-  put($('speed'),Number.isFinite(speed)?(speed>=100000?speed.toExponential(1):String(Math.round(speed))):'—');
-  const now=performance.now();
-  if (now-lastPlot>180 || !lastPlot || !Number.isFinite(speed)) {
-    lastPlot=now;
-    if(Number.isFinite(speed)) points.push(speed); else points=[];
-    if(points.length>80) points.shift();
-    const min=Math.min(...points)-5, max=Math.max(...points)+5;
-    const plot=points.map((v,i)=>(i?'L':'M')+((80-points.length+i)*300/79).toFixed(1)+' '+(46-(v-min)/(max-min)*44).toFixed(1)).join('');
-    $('line').setAttribute('d',plot);
-    $('area').setAttribute('d',points.length?plot+'L300 48H'+((80-points.length)*300/79)+'Z':'');
-  }
-  put($('ship'),d.veh_name || (personal?'Anzug':d.context||'Kein Schiff'));
-  put($('mode'),words[d.master_mode]||d.master_mode||d.locomotion||'—');
-  put($('shields'),d.shields); put($('hull'),d.hull);
-  put($('location'),[...new Set([d.location_system,d.location].filter(Boolean))].join('  /  '));
-}
 function render() {
+  autoProfile();
   const d=state.data;
   document.body.dataset.status=state.status;
   put($('status'),statusText[state.status]);
@@ -347,24 +200,22 @@ function render() {
   $('link').setAttribute('aria-label',$('link').lastChild.textContent);
   let message=help[state.status];
   if(state.status==='live') {
-    message=d.context || (!actions.size?'Nur Anzeige · keine Aktionen vom Spiel gemeldet':
+    message=page===4?'Anzug · '+(words[d.locomotion]||d.locomotion||'Telemetrie verbunden'):d.context || (!actions.size?'Nur Anzeige · keine Aktionen vom Spiel gemeldet':
       d.mission || (d.qt_dest?'Quantum · '+d.qt_dest+'  '+(d.qt_dist||'')+'  '+(d.qt_eta||''):'Telemetrie verbunden'));
   }
   put($('details'),message);
   if(window.bridgeOSDesktop && !playing && state.status==='live') message='Für Touch ohne Fokuswechsel oben Spielmodus wählen';
   if(playing && probeResult) message=probeResult;
-  put($('message'),edit?'Bearbeitung aktiv · Taste wählen, mit dem Stift beenden':message);
-  put($('context'),[d.crew_role,words[d.operator_mode]||d.operator_mode,d.fps].filter(Boolean).join('  /  '));
-  autoProfile();
-  instruments(d);
-  renderKeys();
+  put($('message'),edit?'Ziehen zum Verschieben · Antippen zum Bearbeiten':message);
+  put($('context'),page===4?(d.fps||'Anzug'):[d.crew_role,words[d.operator_mode]||d.operator_mode,d.fps].filter(Boolean).join('  /  '));
+  updateDashboard();
 }
 async function incoming(frame) {
   lastFrame=Date.now();
   const changed=frame.epoch!==state.epoch;
   if(changed) {
     actions.clear();
-    instrumentKind=undefined;
+    resetReadings();
     profileContext='';
     if($('editor').open) $('editor').close();
   }
@@ -468,7 +319,8 @@ if(window.bridgeOSDesktop) {
     playing=enabled;
     probeResult='';
     $('message').classList.remove('probing');
-    if(playing && edit) $('edit').click();
+    if(playing && edit) setEdit(false);
+    $('options').hidden=playing;
     $('edit').hidden=playing;
     $('link').hidden=playing;
     document.body.classList.toggle('playing',playing);
@@ -479,6 +331,9 @@ if(window.bridgeOSDesktop) {
     $('full').title=playing?'Zurück zur Einrichtung':'Vollbild ohne Fokuswechsel';
     $('full').setAttribute('aria-label',name);
     $('full').setAttribute('aria-pressed',String(playing));
+    // A hidden or background WebView may defer ResizeObserver callbacks.
+    // Recalculate the grid before native hit testing becomes available.
+    arrange();
     if(failed) toast('Spielmodus konnte nicht aktiviert werden');
     else if(playing) toast('Fokusschutz aktiv · Jetzt zum Spiel wechseln');
     render();
@@ -487,7 +342,7 @@ if(window.bridgeOSDesktop) {
     const start=clearContact(id);
     if(!playing || phase==='cancel' || x<0 || y<0 || x>=1 || y>=1) return;
     const btn=document.elementFromPoint(x*innerWidth,y*innerHeight)?.closest('button');
-    if(!btn || btn.disabled || !btn.matches('#keys button,#profiles button,#auto,#full')) return;
+    if(!btn || btn.disabled || !btn.matches('#keys button,#profiles button,#auto,#full,#up,#down')) return;
     if(phase==='down') {
       btn.classList.add('touching');
       contacts.set(id,{btn,epoch:state.epoch,timer:setTimeout(()=>clearContact(id),4000)});
@@ -513,8 +368,3 @@ function tick() {
   if(!closed && Date.now()-lastFrame>6000) streamController?.abort();
 }
 window.addEventListener('keydown',e=>{ if(e.repeat && (e.key==='Enter'||e.key===' ')) e.preventDefault(); });
-choose(0);
-render();
-tick();
-setInterval(tick,1000);
-receive();

@@ -1,4 +1,4 @@
-BridgeOS 0.4  ·  Touchpanel für Star Citizen  ·  Windows x64
+BridgeOS 0.5  ·  Touchpanel für Star Citizen  ·  Windows x64
 
 Vor dem Start eine ältere BridgeOS-Version schließen. Star Citizen kann laufen.
 Beim ersten Start übernimmt BridgeOS die bisherigen Belegungen und die
@@ -23,9 +23,24 @@ Auto-Einstellung im selben Profil. Bestehende Einstellungen haben Vorrang.
 BEDIENUNG
 
 Auto folgt der Rolle und dem Betriebsmodus. Für eine feste Seite Auto
-ausschalten. Der Stift schaltet die Bearbeitung ein. Taste antippen,
-Aktion und Beschriftung wählen, speichern und den Stift erneut antippen.
-Unterstützt das Spiel eine Haltedauer, lässt sie sich dort einstellen.
+ausschalten. Im Profil Anzug siehst du Puls, Helm und Vitalwerte.
+Über die Schieberegler oben rechts wählst du BridgeOS SIM oder BridgeOS Blue,
+Elementgröße, Helligkeit und pulsierende Warnleuchten.
+
+Zum Bearbeiten zuerst den Spielmodus beenden und auf den Stift tippen.
+- Jede Taste und jede Anzeige lässt sich mit Finger oder Maus verschieben.
+  Die Markierung zeigt das Zielfeld. Andere Elemente weichen aus.
+- Antippen öffnet Name, Aktion oder Datenquelle, Format und Entfernen.
+  Bei passenden Tasten kannst du eine Haltedauer oder Kippschalter wählen.
+- Mit + Taste und + Anzeige erweiterst du dein Profil. Wenn der Platz
+  knapp wird, erscheinen unten Pfeile zum Blättern, auch im Spielmodus.
+- Anordnen schließt Lücken. Standard in der Werkzeugleiste setzt das
+  Profil für beide Designs zurück. Rückgängig holt Änderungen zurück.
+- Fertig beendet die Bearbeitung. Änderungen werden direkt gespeichert.
+  Beide Designs teilen die Belegungen und speichern Positionen getrennt.
+
+In der Demo kannst du Schalter ausprobieren. Live zeigt die Beleuchtung
+den vom Spiel gemeldeten Zustand. Der Editor löst keine Spielaktionen aus.
 Eine Berührung löst höchstens eine Aktion aus. Das Spiel kann sie abhängig
 vom Kontext ablehnen. Bei Veraltet sind die letzten Werte grau und alle
 Spielaktionen gesperrt. Die Schiffszeichnung ist ein allgemeines Schema.
@@ -56,7 +71,7 @@ BridgeOS läuft standardmäßig nur auf diesem PC. Es verarbeitet Telemetrie
 für die Anzeigen und sendet manuelle Aktionen an 127.0.0.1 auf Port 2942.
 Der Host schreibt weder Passphrase noch Messwerte in eine Datei. Trennen
 oder Beenden verwirft die Verbindung. Keine Zugangsdaten im Browser speichern.
-Tastenbelegung und Auto-Einstellung bleiben im lokalen WebView2-Profil
+Layout, Design, Tastenbelegung und Auto-Einstellung bleiben im lokalen WebView2-Profil
 unter %LOCALAPPDATA%\BridgeOS\WebView2. Alte Browserbelegungen
 werden nicht automatisch übernommen.
 Der Sitzungslink gilt bis zum Beenden des Programms. Bei optional aktiviertem

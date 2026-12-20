@@ -31,7 +31,7 @@ async function run(){
   await page.getByText('mobiGlas bestätigt',{exact:true}).waitFor();
   await tap('Tasten bearbeiten');
   await page.getByText('Inventar',{exact:true}).tap();
-  await page.getByRole('combobox').selectOption('v_invoke_ping');
+  await page.locator('#actionList').selectOption('v_invoke_ping');
   await page.getByLabel('Haltedauer',{exact:false}).fill('300');
   await tap('Speichern');
   await tap('Tasten bearbeiten');

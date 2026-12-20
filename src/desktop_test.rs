@@ -94,6 +94,13 @@ fn point(web: &WebView, hwnd: HWND, selector: &str, screen: bool) -> LPARAM {
             "(()=>{{let r=document.querySelector('{selector}').getBoundingClientRect();return [(r.x+r.width/2)/innerWidth,(r.y+r.height/2)/innerHeight]}})()"
         ),
     );
+    for index in 0..2 {
+        let v = pos[index].as_f64().unwrap();
+        assert!(
+            (0.0..1.0).contains(&v),
+            "{selector} outside viewport: {pos}"
+        );
+    }
     let mut r = RECT::default();
     unsafe { GetClientRect(hwnd, &mut r) };
     let mut p = POINT {
@@ -140,8 +147,15 @@ fn check_window(url: String) {
     );
     // Exercise the real UI command and the monitor selection while still hidden.
     let monitor = full_monitor(hwnd).unwrap();
+    // A user entering play from the layout editor must not get stuck in it.
+    js(&web, "document.querySelector('#edit').click()");
+    until(&web, "!document.querySelector('#tools').hidden");
     js(&web, "document.querySelector('#full').click()");
     until(&web, "document.body.classList.contains('playing')");
+    until(
+        &web,
+        "document.querySelector('#tools').hidden && document.querySelector('#options').hidden && !document.querySelector('#keys').classList.contains('editing')",
+    );
     let mut actual = RECT::default();
     unsafe {
         GetWindowRect(hwnd, &mut actual);

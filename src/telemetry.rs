@@ -17,6 +17,12 @@ const FIELDS: &[&str] = &[
     "operator_mode",
     "alt",
     "heading",
+    "vsi",
+    "shield_front",
+    "shield_back",
+    "shield_left",
+    "shield_right",
+    "hunger",
     "g_current",
     "master_mode",
     "qt_state",
@@ -87,6 +93,30 @@ fn read(frame: &Frame) -> BTreeMap<&'static str, String> {
                     format!("{:.0}%", (g.current / g.max).clamp(0., 1.) * 100.),
                 );
             }
+        }
+    }
+    // Only the four documented vehicle indicators used by the SIM header.
+    if let Some(lamps) = frame
+        .vehicle
+        .as_ref()
+        .and_then(|v| v.state.as_ref())
+        .and_then(|v| v.annunciators.as_ref())
+    {
+        use sc_telemetry_proto::v1::vehicle_annunciator::AnnunciatorState as Lamp;
+        for (field, lamp) in [
+            ("warn_power", lamps.pwr()),
+            ("warn_cooling", lamps.cool()),
+            ("warn_proximity", lamps.prox()),
+            ("warn_missile", lamps.misl()),
+        ] {
+            let code = match lamp {
+                Lamp::MinorOn => "amber",
+                Lamp::MinorFlashing => "amber-pulse",
+                Lamp::MajorOn => "red",
+                Lamp::MajorFlashing => "red-pulse",
+                _ => continue,
+            };
+            data.insert(field, code.to_string());
         }
     }
     // Flight panel uses native m/s, while the catalog speed title uses km/h.
@@ -350,6 +380,7 @@ fn demo(epoch: u64, t: f32) -> Screen {
         ("shield_back", "89%"),
         ("shield_left", "94%"),
         ("shield_right", "97%"),
+        ("warn_proximity", "amber-pulse"),
         ("gear", "RETRACTED"),
         ("vtol", "RETRACTED"),
         ("lights", "ON"),
@@ -376,7 +407,6 @@ fn demo(epoch: u64, t: f32) -> Screen {
         ("wpn_total_count", "6"),
         ("health", "100%"),
         ("oxygen", "99%"),
-        ("heart_rate", "72 bpm"),
         ("hunger", "86"),
         ("thirst", "73%"),
         ("body_temp", "36.8 °C"),
@@ -395,6 +425,10 @@ fn demo(epoch: u64, t: f32) -> Screen {
             "{:.0}",
             214. + 11. * (t * 0.49).sin() + 4. * (t * 1.3).sin()
         ),
+    );
+    data.insert(
+        "heart_rate",
+        format!("{:.0} bpm", 72. + 3. * (t * 0.8).sin()),
     );
     Screen {
         status: "demo",
@@ -421,6 +455,31 @@ mod tests {
         assert!(!empty.contains_key("speed"));
         let mut hub = Hub::new();
         assert!(hub.authorize(1, "v_lights", 0).is_err());
+    }
+
+    #[test]
+    fn sim_warnings_follow_the_reported_severity() {
+        use sc_telemetry_proto::v1::vehicle_annunciator::AnnunciatorState as Lamp;
+        let mut frame = flight();
+        assert!(!read(&frame).contains_key("warn_missile"));
+        frame
+            .vehicle
+            .as_mut()
+            .unwrap()
+            .state
+            .as_mut()
+            .unwrap()
+            .annunciators = Some(VehicleAnnunciator {
+            pwr: Lamp::Nominal as i32,
+            cool: Lamp::Off as i32,
+            prox: Lamp::MinorOn as i32,
+            misl: Lamp::MajorFlashing as i32,
+            ..Default::default()
+        });
+        let d = read(&frame);
+        assert_eq!(d["warn_proximity"], "amber");
+        assert_eq!(d["warn_missile"], "red-pulse");
+        assert!(!d.contains_key("warn_power") && !d.contains_key("warn_cooling"));
     }
 
     fn flight() -> Frame {

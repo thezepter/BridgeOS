@@ -1,5 +1,13 @@
 # Versionsverlauf
 
+## 0.5.0
+
+- Im Editor lassen sich Tasten, Instrumente und einzelne Messwerte per Touch oder Maus in einem gemeinsamen Raster verschieben, ergänzen, anpassen und entfernen. Anordnen, Rückgängig und Zurücksetzen gelten je Profil.
+- **BridgeOS SIM** ist die neue Standardansicht. Die Optionen bieten weiterhin **BridgeOS Blue** sowie Einstellungen für Größe, Helligkeit und Warnleuchten. Vorhandene Belegungen und Auto werden übernommen.
+- Die Anordnung bleibt pro Profil, Design und Rasterbreite auf dem Gerät erhalten. Bei Platzmangel erlauben Pfeile das Blättern im Spielmodus.
+- Im **Anzug** ersetzen Puls, Helm, Vitaldaten und persönliche Warnleuchten die Schiffsinstrumente. In SIM stammen die Warnungen für Energie, Kühlung, Nähe und Raketen aus der Schiffstelemetrie.
+- Der Wechsel vom Editor in den Spielmodus schließt die Bearbeitung. Tests decken diesen Wechsel, die Neuberechnung der Zeilenhöhe, das Verschieben und die Übernahme älterer Belegungen ab.
+
 ## 0.4.0
 
 - Die Anwendung heißt jetzt **BridgeOS**. Touchpanel, Windows-Titel, Browser, Konsole, Dateieigenschaften und Downloads tragen den neuen Namen und die App hat ein eigenes Symbol.
