@@ -12,7 +12,7 @@ Auto-Einstellung im selben Profil. Bestehende Einstellungen haben Vorrang.
    Local Only belassen. Für die Steuerung auch Game Telemetry Actions
    einschalten. Die Debug-Statistiken sind optional.
 4. Im Panel auf Verbinden tippen und die Game Telemetry Passphrase
-   aus dem Spiel einsetzen. Kein RSI- oder GameGlass-Passwort verwenden.
+   aus dem Spiel einsetzen. Kein RSI-Passwort eingeben.
    Für eine reine Anzeige das Kontrollkästchen aktivieren.
 5. Oben rechts auf Spielmodus tippen. BridgeOS füllt den Touchmonitor aus.
    Der grüne Knopf Spielmodus beenden zeigt an, dass der Fokusschutz aktiv ist.
@@ -105,7 +105,7 @@ Kontostand und Auftrag sehen und Aktionen auslösen. Der gespeicherte
 Verlauf ist nur am PC abrufbar. Verwende diese Option ausschließlich in einem privaten Netz.
 
 Kostenloses, unabhängiges Projekt. Kein offizieller Support durch
-RSI, Cloud Imperium Games oder GameGlass. Kein Import von GameGlass-Shards.
+RSI oder Cloud Imperium Games.
 Die Spiel-API kann sich ändern. Hinweise zu den unveränderten CIG-Komponenten
 stehen in CIG-LICENSE.txt und CIG-NOTICE.txt. Hinweise zu den weiteren
 Bibliotheken stehen in THIRD-PARTY.txt. Für Unterstützung und allgemeine

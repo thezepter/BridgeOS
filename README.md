@@ -1,6 +1,6 @@
 # BridgeOS · Touchpanel für Star Citizen
 
-BridgeOS zeigt auf einem zweiten Bildschirm Flugdaten, Schiffsstatus und Reserven aus Star Citizen. Mit einem Fingertipp lassen sich zum Beispiel Fahrwerk, Licht und VTOL bedienen. Der Rust-Host verbindet sich direkt mit der offiziellen Telemetrie-Schnittstelle des Spiels. Du brauchst weder GameGlass noch REA, ein Stream Deck oder einen zusätzlichen Eingabetreiber.
+BridgeOS zeigt auf einem zweiten Bildschirm Flugdaten, Schiffsstatus und Reserven aus Star Citizen. Mit einem Fingertipp lassen sich zum Beispiel Fahrwerk, Licht und VTOL bedienen. Der Rust-Host verbindet sich direkt mit der offiziellen Telemetrie-Schnittstelle des Spiels. Ein zweiter Bildschirm mit Touchfunktion genügt.
 
 **[BridgeOS 0.5.2 für Windows x64 herunterladen](https://github.com/thezepter/BridgeOS/releases/download/v0.5.2/BridgeOS-0.5.2-Windows-x64.zip)** · [Kurzanleitung](START.txt) · [Versionsverlauf](CHANGELOG.md) · [Selbst bauen](#quellcode-und-build)
 
@@ -163,6 +163,6 @@ Der Windows-Test verwendet ein unsichtbares WebView2-Fenster, adressierte Window
 
 ## Projekt und Komponenten
 
-BridgeOS ist ein kostenloses, unabhängiges Projekt für Star Citizen. Es wird von RSI, Cloud Imperium Games und GameGlass weder herausgegeben noch unterstützt. Die Bedienoberfläche, Symbole und das Schiffsschema sind eigene Entwürfe. BridgeOS verwendet keine GameGlass-Konten oder Shards.
+BridgeOS ist ein kostenloses, unabhängiges Projekt für Star Citizen. RSI und Cloud Imperium Games geben BridgeOS weder heraus noch leisten sie Support dafür. Die Bedienoberfläche, Symbole und das Schiffsschema sind eigene Entwürfe.
 
 Die SDK-Komponenten von CIG werden unverändert eingebunden. Für sie gelten die [CIG-Lizenz](https://github.com/cig-oss/sc-stardeck-plugin/blob/8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b/LICENSE) und die [Hinweise von CIG](https://github.com/cig-oss/sc-stardeck-plugin/blob/8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b/NOTICE). Das Windows-Paket enthält die beiden Texte und die Lizenzhinweise der weiteren Bibliotheken.

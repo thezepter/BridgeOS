@@ -8,6 +8,8 @@
 - Alle 138 SDK-Felder stehen als Einzelwerte zur Wahl. Zusätzliche Messwerte kommen aus dem vorhandenen Telemetriestrom. Puls und Geschwindigkeit haben getrennte Kurven.
 - Tests prüfen den SDK-Katalog, die Live-Anzeige mit dem CIG-Testserver, Größenänderungen mit Touch und Maus, Filter, Abbruch und Übernahme alter Layouts.
 
+**Hinweis zu den Downloads von 0.3.0 bis 0.5.2** – Die Kurzanleitung in den fünf Windows-Paketen wurde redaktionell überarbeitet. Die EXE und die Lizenzdateien sind unverändert. Für die neu gepackten ZIPs gelten die SHA-256-Prüfsummen im jeweiligen [GitHub-Release](https://github.com/thezepter/BridgeOS/releases).
+
 ## 0.5.1
 
 - Neben dem Verbindungsstatus steht der aUEC-Kontostand. Antippen öffnet die Finanzen mit Sitzungsbilanz und Archiv. Die Anzeige lässt sich ausblenden.

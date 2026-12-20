@@ -1,7 +1,7 @@
 /.work/
 /target/
 /dist/
-/GameGlass.exe
+/*.exe
 /ANALYSE.md
 /.codex/
 /.agents/
