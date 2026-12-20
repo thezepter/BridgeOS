@@ -11,6 +11,7 @@
   <script defer src="/app.js"></script>
   <link rel="stylesheet" href="/journal.css">
   <script defer src="/journal.js"></script>
+  <script defer src="/sources.js"></script>
   <script defer src="/dashboard.js"></script>
 </head>
 <body>
@@ -75,15 +76,32 @@
  <small>Belegungen gelten für beide Designs. Positionen werden je Profil, Design und Raster auf diesem Gerät gespeichert.</small>
  <button class="primary" id="apply">Fertig</button>
 </dialog>
-<dialog id="editor">
- <div class="dialogHead"><h2>Taste bearbeiten</h2><button class="close" aria-label="Schließen">×</button></div>
+<dialog id="editor" aria-labelledby="editorTitle">
+ <div class="dialogHead"><h2 id="editorTitle">Taste bearbeiten</h2><button class="close" aria-label="Schließen">×</button></div>
  <form id="assign">
-  <label><span id="sourceTitle">Aktion</span><select id="actionList"></select></label>
-  <label>Beschriftung<input id="label" maxlength="22" required></label>
-  <label id="duration" hidden>Haltedauer in ms, 0 für Antippen<input id="hold" type="number" min="0" max="10000" value="0"></label>
-  <label>Format<select id="size"></select></label>
-  <small>Die Belegung bleibt in diesem Browser gespeichert. Im Live-Betrieb stehen die vom Spiel gemeldeten Aktionen zur Auswahl.</small>
-  <div class="row"><button id="reset" type="button">Standard</button><button id="remove" type="button">Entfernen</button><button class="primary">Speichern</button></div>
+  <div class="picker">
+   <div class="filters">
+    <label>Kategorie<select id="category"></select></label>
+    <label>Suche<input type="search" id="search" autocomplete="off" placeholder="Name oder ID"></label>
+   </div>
+   <div class="resultLine"><label id="sourceTitle" for="actionList">Aktion</label><output id="found" aria-live="polite"></output></div>
+   <select id="actionList" size="6" required></select>
+   <p id="noMatch" hidden>Keine Treffer. Ändere die Suche oder die Kategorie.</p>
+   <small id="sourceInfo"></small>
+  </div>
+  <div class="properties">
+   <label>Beschriftung<input id="label" maxlength="22" required></label>
+   <label id="switchType">Bauart<select id="control"><option value="button">Drucktaste</option><option value="lever">Kippschalter</option></select></label>
+   <label id="duration" hidden>Haltedauer in ms, 0 für Antippen<input id="hold" type="number" min="0" max="10000" value="0"></label>
+   <label>Format<select id="size"><option value="auto">Automatisch</option><option value="manual">Manuell</option></select></label>
+   <div id="measurements" hidden>
+    <label>Spalten<input type="number" id="columns" min="1" step="1" required></label>
+    <span>×</span>
+    <label>Zeilen<input type="number" id="rows" min="1" step="1" required></label>
+   </div>
+   <small id="formatTip"></small>
+  </div>
+  <div class="row"><button id="reset" type="button">Standard</button><button id="remove" type="button">Entfernen</button><button id="saveItem" class="primary">Speichern</button></div>
  </form>
 </dialog>
 <dialog id="journal" aria-labelledby="bookTitle">

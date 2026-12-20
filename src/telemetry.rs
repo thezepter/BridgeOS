@@ -80,17 +80,35 @@ pub struct Screen {
     pub data: BTreeMap<&'static str, String>,
 }
 
+#[derive(serde::Deserialize)]
+pub struct Selection {
+    pub epoch: u64,
+    pub fields: Vec<String>,
+}
+
+// Optional individual gauges are sampled only on request, never persisted.
+// The ordinary dashboard already carries normalized vitals, speed and aUEC.
+fn optional(id: &str) -> bool {
+    !FIELDS.contains(&id) && !matches!(id, "speed" | "uec" | "health" | "thirst")
+}
+
+pub fn optional_fields() -> Vec<&'static str> {
+    sc_field_catalog::FIELDS
+        .iter()
+        .map(|f| f.id)
+        .filter(|id| optional(id))
+        .collect()
+}
+
+fn reading(frame: &Frame, id: &str) -> Option<(&'static str, String)> {
+    let def = field(id)?;
+    let value = def.read(frame)?;
+    let text = format(def, value, Surface::Title);
+    (!matches!(text.trim(), "" | "---" | "—" | "UNSPECIFIED")).then_some((def.id, text))
+}
+
 fn read(frame: &Frame) -> BTreeMap<&'static str, String> {
-    let mut data = BTreeMap::new();
-    for &id in FIELDS {
-        let Some(def) = field(id) else { continue };
-        if let Some(value) = def.read(frame) {
-            let text = format(def, value, Surface::Title);
-            if !matches!(text.trim(), "" | "---" | "—" | "UNSPECIFIED") {
-                data.insert(id, text);
-            }
-        }
-    }
+    let mut data: BTreeMap<_, _> = FIELDS.iter().filter_map(|id| reading(frame, id)).collect();
     // Vitals gauges may report non-100 maxima. Normalize only with a real denominator.
     if let Some(vitals) = frame.actor.as_ref().and_then(|a| a.vitals.as_ref()) {
         for (id, gauge) in [("health", vitals.health), ("thirst", vitals.thirst)] {
@@ -334,6 +352,25 @@ impl Hub {
         }
     }
 
+    pub fn readings(&self, selection: &Selection) -> BTreeMap<&'static str, String> {
+        let mut data = BTreeMap::new();
+        if self.epoch == selection.epoch
+            && let Source::Live(game) = &self.source
+            && matches!(*game.rx.status.borrow(), ConnectionStatus::Connected)
+            && game.last.is_some_and(|(_, time)| time.elapsed() < STALE)
+            && let Some(frame) = game.rx.frames.borrow().as_ref()
+        {
+            data.extend(
+                selection
+                    .fields
+                    .iter()
+                    .filter(|id| optional(id))
+                    .filter_map(|id| reading(frame, id)),
+            );
+        }
+        data
+    }
+
     pub fn actions(&self) -> Vec<Action> {
         if let Source::Live(game) = &self.source
             && !game.read_only
@@ -408,6 +445,17 @@ fn demo(epoch: u64, t: f32) -> Screen {
         ("crew_role", "PILOT"),
         ("locomotion", "SEATED"),
         ("alt", "8.420 m"),
+        ("radar_alt", "1.260 m"),
+        ("pressure", "1.013 hPa"),
+        ("ext_temp", "18 °C"),
+        ("ping", "28 ms"),
+        ("fps", "82 FPS"),
+        ("player_name", "Demo"),
+        ("veh_manufacturer", "Aegis Dynamics"),
+        ("boost_reserves", "64%"),
+        ("boost_engaged", "OFF"),
+        ("ifcs_cruise", "OFF"),
+        ("is_landed", "OFF"),
         ("heading", "284°"),
         ("vsi", "+12 m/s"),
         ("h2_fuel", "76%"),

@@ -209,7 +209,7 @@ function render() {
   put($('details'),message);
   if(window.bridgeOSDesktop && !playing && state.status==='live') message='Für Touch ohne Fokuswechsel oben Spielmodus wählen';
   if(playing && probeResult) message=probeResult;
-  put($('message'),edit?'Ziehen zum Verschieben · Antippen zum Bearbeiten':message);
+  put($('message'),edit?'Antippen zum Bearbeiten · Ziehen zum Verschieben · Blaue Ecke für die Größe':message);
   put($('context'),page===4?(d.fps||'Anzug'):[d.crew_role,words[d.operator_mode]||d.operator_mode,d.fps].filter(Boolean).join('  /  '));
   updateDashboard();
   journalUI.refresh();
@@ -223,7 +223,9 @@ async function incoming(frame) {
     profileContext='';
     if($('editor').open) $('editor').close();
   }
+  const refresh=changed||state.status!==frame.status;
   state=frame;
+  if(refresh) refreshSelection();
   render();
   if(changed && ['waiting','live','stale'].includes(state.status)) {
     const list=await (await request('actions')).json();

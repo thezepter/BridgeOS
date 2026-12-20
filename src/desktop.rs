@@ -556,7 +556,7 @@ fn create_window() -> io::Result<Window> {
         let hwnd = CreateWindowExW(
             0,
             class,
-            w!("BridgeOS 0.5.1  ·  Star Citizen"),
+            w!("BridgeOS 0.5.2  ·  Star Citizen"),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
             CW_USEDEFAULT,
             CW_USEDEFAULT,

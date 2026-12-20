@@ -41,7 +41,14 @@ async function run(){
   await page.getByText('mobiGlas',{exact:true}).tap();
   await page.getByText('mobiGlas bestätigt',{exact:true}).waitFor();
   await tap('Tasten bearbeiten');
+  await page.locator('#addPanel').tap();
+  const catalog=await page.locator('#actionList option').evaluateAll(options=>options.map(t=>t.value));
+  for(const id of process.env.MOCK_FIELDS.split(',')) assert.ok(catalog.includes(id),'Missing field '+id);
+  await page.locator('#actionList').selectOption('player_name');
+  await tap('Speichern');
+  await page.getByText('Testpilot',{exact:true}).waitFor();
   await page.getByText('Inventar',{exact:true}).tap();
+  await page.locator('#category').selectOption('scan');
   await page.locator('#actionList').selectOption('v_invoke_ping');
   await page.getByLabel('Haltedauer',{exact:false}).fill('300');
   await tap('Speichern');
@@ -49,6 +56,7 @@ async function run(){
   await page.getByText('Ping',{exact:true}).tap();
   await page.getByText('Ping bestätigt',{exact:true}).waitFor();
   await status('Veraltet');
+  assert.equal(await page.getByText('Testpilot',{exact:true}).count(),0);
   assert.equal(await page.locator('#balance').innerText(),'—');
   await page.locator('#book').tap();
   await page.getByText('Telemetrie veraltet',{exact:true}).waitFor();

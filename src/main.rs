@@ -226,6 +226,12 @@ fn router(panel: Panel) -> Router {
             .route("/stream", get(stream))
             .route("/press", post(press))
             .route(
+                "/readings",
+                post(|State(p): State<Arc<Panel>>, Json(selection): Json<telemetry::Selection>| async move {
+                    Json(p.core.hub.lock().unwrap().readings(&selection))
+                }),
+            )
+            .route(
                 "/actions",
                 get(|State(p): State<Arc<Panel>>| async move {
                     Json(p.core.hub.lock().unwrap().actions())
@@ -234,7 +240,11 @@ fn router(panel: Panel) -> Router {
             .route(
                 "/info",
                 get(|State(p): State<Arc<Panel>>| async move {
-                    Json(serde_json::json!({"local":p.local,"pairing":p.pairing}))
+                    Json(serde_json::json!({
+                        "local": p.local,
+                        "pairing": p.pairing,
+                        "optional": telemetry::optional_fields(),
+                    }))
                 }),
             );
     if p.local {
@@ -299,6 +309,15 @@ fn router(panel: Panel) -> Router {
                 (
                     [(header::CONTENT_TYPE, "image/svg+xml")],
                     include_str!("../web/helmet.svg"),
+                )
+            }),
+        )
+        .route(
+            "/sources.js",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+                    include_str!("../web/sources.js"),
                 )
             }),
         )
@@ -495,6 +514,7 @@ mod tests {
                 state: Some(ActorState {
                     locomotion: ActorLocomotionState::OnFoot as i32,
                     uec_balance: 1234567,
+                    player_name: "Testpilot".into(),
                     tracked_contract: Some(ActorContract {
                         revision: 1,
                         details: Some(ContractDetails {
@@ -559,6 +579,14 @@ mod tests {
             std::process::Command::new("node")
                 .arg("tests/grpc.cjs")
                 .env("MOCK_PANEL_URL", url)
+                .env(
+                    "MOCK_FIELDS",
+                    sc_field_catalog::FIELDS
+                        .iter()
+                        .map(|f| f.id)
+                        .collect::<Vec<_>>()
+                        .join(","),
+                )
                 .status()
                 .unwrap()
         })
@@ -590,6 +618,12 @@ mod tests {
                     .unwrap();
                 assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
             }
+            let readings = app
+                .clone()
+                .oneshot(Request::post("/api/readings").body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(readings.status(), StatusCode::UNAUTHORIZED);
             for auth in [false, true] {
                 let mut req = Request::builder().uri("/api/journal/0");
                 if auth {

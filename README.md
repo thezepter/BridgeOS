@@ -2,13 +2,13 @@
 
 BridgeOS zeigt auf einem zweiten Bildschirm Flugdaten, Schiffsstatus und Reserven aus Star Citizen. Mit einem Fingertipp lassen sich zum Beispiel Fahrwerk, Licht und VTOL bedienen. Der Rust-Host verbindet sich direkt mit der offiziellen Telemetrie-Schnittstelle des Spiels. Du brauchst weder GameGlass noch REA, ein Stream Deck oder einen zusätzlichen Eingabetreiber.
 
-**[BridgeOS 0.5.1 für Windows x64 herunterladen](https://github.com/thezepter/BridgeOS/releases/download/v0.5.1/BridgeOS-0.5.1-Windows-x64.zip)** · [Kurzanleitung](START.txt) · [Versionsverlauf](CHANGELOG.md) · [Selbst bauen](#quellcode-und-build)
+**[BridgeOS 0.5.2 für Windows x64 herunterladen](https://github.com/thezepter/BridgeOS/releases/download/v0.5.2/BridgeOS-0.5.2-Windows-x64.zip)** · [Kurzanleitung](START.txt) · [Versionsverlauf](CHANGELOG.md) · [Selbst bauen](#quellcode-und-build)
 
 ![Demo mit Flugdaten, Schiffsstatus und zehn Tasten für das Flugprofil](Vorschau.png)
 
 ## Installation und erster Start
 
-1. Das Windows-Paket `BridgeOS-0.5.1-Windows-x64.zip` unter [Releases](https://github.com/thezepter/BridgeOS/releases/latest) auswählen und vollständig entpacken. Das von GitHub angebotene Quellcodearchiv enthält keine ausführbare Datei.
+1. Das Windows-Paket `BridgeOS-0.5.2-Windows-x64.zip` unter [Releases](https://github.com/thezepter/BridgeOS/releases/latest) auswählen und vollständig entpacken. Das von GitHub angebotene Quellcodearchiv enthält keine ausführbare Datei.
 2. Eine ältere BridgeOS-Instanz schließen. `BridgeOS.exe` starten und das Konsolenfenster geöffnet lassen. Für das Touchfenster wird die [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) benötigt.
 3. In der Demo kannst du alle Profile ausprobieren. Bis du die Verbindung einrichtest, sendet BridgeOS keine Befehle an das Spiel.
 4. Für den ersten Live-Test die [Telemetrie im Spiel einrichten](#spiel-und-bedienung) und in BridgeOS bei **Verbinden** die Option **Nur anzeigen** aktivieren. Wenn die Daten ankommen, kannst du die Verbindung mit aktivierten Spielaktionen erneut herstellen.
@@ -36,7 +36,7 @@ Um einen verbleibenden Fehler einzugrenzen, im Dialog **Verbindung** die **Mausd
 - In BridgeOS **Verbinden** wählen und die Spiel-Telemetrie-Passphrase einsetzen. **Nur anzeigen** blockiert Aktionen serverseitig für alle verbundenen Oberflächen. Bei einer neuen Passphrase im Spiel erneut verbinden.
 - **Flug**, **Systeme**, **Taktik**, **Industrie** und **Anzug** starten mit je zehn Tasten und drei Anzeigen pro Profil. **Auto** folgt der Rolle und dem Betriebsmodus. Die manuell gewählte Seite bleibt bis zum nächsten Kontextwechsel.
 - Die vom Spiel gemeldete Liste entscheidet über zulässige Aktionen. Welche davon in der aktuellen Situation funktionieren, entscheidet das Spiel beim Tastendruck. Selbstzerstörung, Schleudersitz, Notausstieg und Abwurf flüchtiger Ladung sind zusätzlich gesperrt. Es gibt keine Makros, Tastatursimulation oder automatischen Aktionen.
-- Die Schiffszeichnung dient als Schema für jedes Schiff. Messwerte erscheinen nur, wenn der aktuelle Spielkontext sie enthält. Die Geschwindigkeit wird in m/s angezeigt. Im Profil **Anzug** werden die Schiffsanzeigen und Schiffswarnungen vollständig durch persönliche Anzeigen ersetzt.
+- Die Schiffszeichnung dient als Schema für jedes Schiff. Messwerte erscheinen nur, wenn der aktuelle Spielkontext sie enthält. Die Geschwindigkeit wird in m/s angezeigt. Das Profil **Anzug** startet mit persönlichen Anzeigen und Warnungen. Schiffswerte erscheinen dort nur, wenn du sie selbst hinzufügst.
 
 ## Auftragsbuch und aUEC
 
@@ -68,15 +68,31 @@ Die Demo erzeugt keine Einträge. Das echte Archiv bleibt zum Nachschlagen auch 
 
 Oben rechts öffnet die Schaltfläche mit den Schiebereglern die **Optionen**. Dort wählst du **BridgeOS SIM** mit Kippschaltern und eingelassenen Leuchttasten oder **BridgeOS Blue** mit der bisherigen blauen Oberfläche. Du kannst Größe, Helligkeit und das Pulsieren der Warnleuchten anpassen.
 
-Zum Umbauen den **Spielmodus beenden**, ein Profil wählen und unten auf den **Stift** tippen. Während der Bearbeitung sind die Spielaktionen in diesem Panel gesperrt.
+Beende den **Spielmodus**, wähle ein Profil und tippe unten auf den **Stift**. Solange du das Dashboard bearbeitest, sind die Spielaktionen in diesem Panel gesperrt.
 
-1. **Verschieben** – Eine Taste oder Anzeige mit dem Finger oder der Maus ziehen. Das markierte Feld zeigt das Ziel. Beim Loslassen rastet das Element ein. Gleich große Elemente tauschen Plätze, andere weichen auf freie Felder aus. Am oberen und unteren Rand scrollt die Ansicht beim Ziehen mit.
-2. **Bearbeiten** – Antippen öffnet Beschriftung, Aktion oder Datenquelle und Format. Bei passenden Aktionen kannst du eine Haltedauer einstellen oder in SIM zwischen Drucktaste und Kippschalter wechseln.
-3. **Erweitern** – Mit **+ Taste** oder **+ Anzeige** ein Element hinzufügen und speichern. Für Anzeigen stehen ganze Instrumente und einzelne Werte zur Wahl. Das Raster passt die Zeilenhöhe an. Reicht der Platz nicht mehr aus, kannst du auch im Spielmodus mit den Pfeiltasten am unteren Rand blättern.
-4. **Aufräumen** – Im Bearbeitungsdialog entfernt **Entfernen** das gewählte Element. **Anordnen** füllt Lücken im aktuellen Raster. **Standard** in der Werkzeugleiste setzt das ganze Profil nach Rückfrage für beide Designs zurück. **Rückgängig** holt bis zu 30 Schritte pro Profil in dieser Sitzung zurück.
-5. Mit **Fertig** verlässt du den Editor. Änderungen werden sofort lokal gespeichert. Die Elemente und Belegungen eines Profils gelten für beide Designs. BridgeOS speichert Positionen getrennt je Design und Spaltenzahl, sodass ein Wechsel ins Hochformat die Anordnung für den Touchmonitor erhält.
+### Größe und Position ändern
 
-![Beispiel im Editor mit vertauschten Instrumenten, einer weiteren Taste und einer zusätzlichen Anzeige](Editor.png)
+1. Tippe auf eine Taste, einen Kippschalter oder eine Anzeige. Unter **Format** wählst du **Automatisch** für die vorgegebene Größe oder **Manuell** für eine eigene Größe.
+2. Tippe auf **Speichern**. Ziehe bei manuellen Elementen die **blaue Ecke unten rechts** mit dem Finger oder der Maus. Die Vorschau zeigt **Spalten × Zeilen**. Beim Loslassen rastet die Größe ein. Andere Elemente weichen auf freie Plätze aus.
+3. Für genaue Maße kannst du Spalten und Zeilen direkt im Dialog eingeben. Die Breite reicht von einer Spalte bis zur aktuellen Rasterbreite, die Höhe von einer bis zehn Zeilen. Beim Ziehen bleibt die linke obere Ecke fest. Am rechten Rand kannst du das Element erst nach links verschieben oder die gewünschte Breite eingeben.
+4. Zum **Verschieben** ziehst du am restlichen Element. Gleich große Elemente tauschen Plätze. **Anordnen** schließt Lücken. Bei Platzmangel blätterst du mit den Pfeilen unten, auch im Spielmodus.
+
+![Dashboard im Editor mit der blauen Ecke an der manuellen Anzeige Panzerung](Editor.png)
+
+Kleine Instrumente zeigen weniger Details. Für lange Texte und den Kontostand sind mehrere Spalten sinnvoll. Bei passenden Aktionen wählst du in SIM unter **Bauart** zwischen Drucktaste und Kippschalter. Du kannst die Größe unabhängig davon ändern. Eine Haltedauer steht für Aktionen zur Verfügung, die das Spiel dafür freigibt.
+
+### Tasten und Anzeigen finden
+
+**+ Taste** und **+ Anzeige** öffnen in allen fünf Profilen dieselbe Auswahl für den jeweiligen Elementtyp. Unter **Kategorie** zeigt **Alle** den kompletten Bestand. Die **Suche** filtert nach Bezeichnung, Kategorie oder technischer ID. Beide Filter lassen sich kombinieren. So findest du etwa im Flugprofil über **Systeme** und `v_power` die Tasten für die Stromversorgung.
+
+![Tastenauswahl mit Kategorie Systeme, Suche und manueller Größe](Auswahl.png)
+
+- **Tasten** enthalten die Vorlagen aus allen Profilen. Bei einer Live-Verbindung mit Steuerung kommen die vom Spiel freigegebenen Aktionen und Kategorien hinzu. Die oben beschriebenen Sperren bleiben aktiv.
+- **Anzeigen** umfassen sieben Instrumente, alle 138 Felder des eingebundenen CIG-Katalogs und die Boost-Anzeige. Du kannst etwa die Herzfrequenz neben die Fluggeschwindigkeit setzen. Die Diagramme laufen unabhängig. Ein Strich steht für einen fehlenden Wert. Die Demo liefert nur für einen Teil der Felder Beispieldaten.
+
+**Entfernen** löscht ein einzelnes Element. **Standard** in der Werkzeugleiste setzt das ganze Profil nach Rückfrage für beide Designs zurück. **Rückgängig** holt bis zu 30 Schritte pro Profil in dieser Sitzung zurück.
+
+Mit **Fertig** verlässt du den Editor. Änderungen werden sofort lokal gespeichert. Die Belegungen gelten für beide Designs. Positionen und manuelle Größen speichert BridgeOS getrennt je Design und Spaltenzahl. Beim Umstieg von 0.5.0 oder 0.5.1 übernimmt der Editor bisherige Größen und Schaltertypen.
 
 ### Was die Leuchten bedeuten
 
@@ -92,7 +108,7 @@ Der Rust-Host öffnet standardmäßig nur 127.0.0.1 auf Port 47294. Das eigene F
 
 Nach einem manuellen Verbindungsaufbau verwendet der Host die [offizielle Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) über lokales gRPC an 127.0.0.1 auf Port 2942. Die Spiel-Passphrase wird nur am PC eingegeben. Die Spiel-Passphrase bleibt im Arbeitsspeicher. [Kontostände und Auftragsdaten](#lokale-speicherung) werden lokal gespeichert. Den Link und die Passphrase privat halten und die Browser-Passwortspeicherung für dieses Formular ablehnen. Mit **Trennen** oder **BridgeOS beenden** wird der Client verworfen. Ein Tab allein beendet den Host nicht.
 
-Der SDK-Client liest TelemetryStream, ListTriggerableActions und TriggerGameAction. BridgeOS gibt nur ausgewählte Anzeigefelder weiter. Die Oberfläche erhält den aktuellen Stand über einen HTTP-Datenstrom mit maximal 20 Aktualisierungen pro Sekunde. Bei unveränderten Daten sendet der Host ein Lebenszeichen alle zwei Sekunden. Fünf Sekunden ohne neue Sequenznummer führen zum Status **Veraltet**. Aktionen werden dann abgewiesen. Der Client versucht nach einer unterbrochenen Verbindung automatisch, sie wiederherzustellen. Ein abgelehnter Zugang benötigt eine neue Eingabe.
+Der SDK-Client liest TelemetryStream, ListTriggerableActions und TriggerGameAction. BridgeOS gibt ausgewählte Anzeigefelder weiter. Zusätzliche Einzelwerte im sichtbaren Profil fragt die Oberfläche während der Live-Verbindung etwa alle 250 ms beim Rust-Host ab. Die Werte stammen aus dem vorhandenen Spielstream und werden nicht zusätzlich im Journal erfasst. Die Oberfläche erhält den aktuellen Stand über einen HTTP-Datenstrom mit maximal 20 Aktualisierungen pro Sekunde. Bei unveränderten Daten sendet der Host ein Lebenszeichen alle zwei Sekunden. Fünf Sekunden ohne neue Sequenznummer führen zum Status **Veraltet**. Aktionen werden dann abgewiesen. Der Client versucht nach einer unterbrochenen Verbindung automatisch, sie wiederherzustellen. Ein abgelehnter Zugang benötigt eine neue Eingabe.
 
 ### Optionale Startparameter
 
@@ -125,7 +141,7 @@ Für Unterstützung und allgemeine Fragen zum Datenschutz erreichst du das Proje
 - Die Abhängigkeiten aus [CIGs StarDeck-Repository](https://github.com/cig-oss/sc-stardeck-plugin/tree/8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b) sind auf Revision `8e7c47f` (StarDeck v1.0.1) festgelegt. Die vier Crates für Client, Protokoll, Katalog und Testserver bleiben unverändert. Bei einem inkompatiblen Spielupdate diese vier gemeinsam gegen das [passende SDK](https://developers.robertsspaceindustries.com/) prüfen. Die Kompatibilität kann sich zwischen Spielversionen ändern.
 - Voraussetzungen sind PowerShell 7, Rust ab 1.95 mit MSVC, Visual Studio C++ Build Tools, ein Windows SDK, Git und protoc. Das Skript findet optionale lokale Installationen von Rust und protoc unter `.work/`. Alternativ kann `PROTOC` auf die ausführbare Datei verweisen.
 - Aus PowerShell 7 im Projektordner `./build.ps1` ausführen. Das Skript testet und baut mit Cargo.lock und erstellt den Versionsordner unter `dist` und das ZIP samt Lizenztexten. Bei der ersten Auflösung ist Internetzugriff für GitHub und crates.io erforderlich.
-- Einzelne Prüfungen bei eingerichteter Toolchain mit `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` und `cargo test --locked` ausführen. Zusätzliche Browserprüfungen benötigen Node, ein auflösbares playwright-core und dessen Chromium. Mit `cargo test --locked -- --include-ignored` läuft auch der Touch-Test mit CIGs gRPC-Testserver. `node tests/touch.cjs dist/BridgeOS-0.5.1/BridgeOS.exe` prüft die Release-Datei im Demobetrieb.
+- Einzelne Prüfungen bei eingerichteter Toolchain mit `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` und `cargo test --locked` ausführen. Zusätzliche Browserprüfungen benötigen Node, ein auflösbares playwright-core und dessen Chromium. Mit `cargo test --locked -- --include-ignored` läuft auch der Touch-Test mit CIGs gRPC-Testserver. `node tests/touch.cjs dist/BridgeOS-0.5.2/BridgeOS.exe` prüft die Release-Datei im Demobetrieb.
 
 ### Änderungen testen und veröffentlichen
 
@@ -136,14 +152,14 @@ cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked -- --include-ignored
 ./build.ps1 -OutputDirectory dist/github
-node tests/touch.cjs dist/github/BridgeOS-0.5.1/BridgeOS.exe
+node tests/touch.cjs dist/github/BridgeOS-0.5.2/BridgeOS.exe
 ```
 
 Nach erfolgreichen Tests die zugehörigen Änderungen an Code, README und [Versionsverlauf](CHANGELOG.md) gemeinsam einchecken. Für die nächsten Ausbauschritte bleibt BridgeOS in der Reihe **0.5.x**. Für eine neue Version die Nummern in Cargo.toml, Cargo.lock, Fenstertitel, Kurzanleitung und Downloadlinks abgleichen. Das Windows-ZIP mit den Lizenztexten gehört zum jeweiligen GitHub-Release. Vor der Veröffentlichung den Paketinhalt und die SHA-256-Prüfsumme kontrollieren.
 
 ## Prüfung und Grenzen
 
-Der Windows-Test verwendet ein unsichtbares WebView2-Fenster, adressierte Windows-Nachrichten und einen lokalen CIG-Testserver. Er prüft Aktivierungsantworten, Touch, Maus, abgebrochene Kontakte und Rückkehr zur Einrichtung. Die übrigen Tests decken unter anderem eine abgelehnte Passphrase, Anzeigemodus, Kontextwechsel, manuelles Auslösen, Haltedauer, eingefrorene Frames, getrennte Sitzungsrechte und lokale TLS-Initialisierung ab. Der Demo-Browsertest prüft das Auftragsbuch und das Finanzarchiv mit isolierten Beispieldaten nach einem Neustart. Er prüft außerdem Verschieben mit Touch und Maus, Abbruch, Profilwechsel, Wiederherstellen, Übernahme alter Belegungen und acht Ansichtsgrößen von 390 × 844 bis 3072 × 1280. Ein echter Spielflug, der physische Touchmonitor, der Spielton und ein separates Tablet wurden nicht getestet.
+Der Windows-Test verwendet ein unsichtbares WebView2-Fenster, adressierte Windows-Nachrichten und einen lokalen CIG-Testserver. Er prüft Aktivierungsantworten, Touch, Maus, abgebrochene Kontakte und Rückkehr zur Einrichtung. Die übrigen Tests decken unter anderem eine abgelehnte Passphrase, Anzeigemodus, Kontextwechsel, manuelles Auslösen, Haltedauer, eingefrorene Frames, getrennte Sitzungsrechte und lokale TLS-Initialisierung ab. Der Demo-Browsertest prüft das Auftragsbuch und das Finanzarchiv mit isolierten Beispieldaten nach einem Neustart. Er prüft außerdem Größenänderungen und Verschieben mit Touch und Maus, Suche und Kategorien, Abbruch, Profilwechsel, Wiederherstellen, Übernahme alter Größen und Belegungen sowie acht Ansichtsgrößen von 390 × 844 bis 3072 × 1280. Ein echter Spielflug, der physische Touchmonitor, der Spielton und ein separates Tablet wurden nicht getestet.
 
 ## Projekt und Komponenten
 

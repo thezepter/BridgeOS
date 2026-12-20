@@ -1,0 +1,42 @@
+'use strict';
+
+// Display names stay independent of the current profile. The native SDK
+// supplies the matching field IDs and the dynamic action list at runtime.
+const sources={
+  'Instrumente':{flight:'Flugdaten',craft:'Schiffsstatus',stores:'Reserven',pulse:'Herzfrequenz',suit:'Anzug',vitals:'Vitalwerte',mission:'Aktiver Auftrag'},
+  'Flug':{speed:'Geschwindigkeit',alt:'Höhe',radar_alt:'Radarhöhe',heading:'Kurs',vsi:'Steigrate',g_current:'G-Kraft',g_max:'Maximale G-Kraft',
+    atmo_density:'Atmosphärendichte',gear:'Fahrwerk',vtol:'VTOL',transformation:'Flügelstellung',is_landed:'Gelandet',
+    master_mode:'Flugmodus',operator_mode:'Operator',crew_role:'Rolle',seat_name:'Sitz',master_spooled:'Flugmodus bereit'},
+  'Flugassistenz':{ifcs_coupled:'Gekoppelt',ifcs_g_safe:'G-Safe',ifcs_g_safe_boost_off:'G-Safe bei Boost aus',
+    ifcs_gravity_comp:'Gravitationsausgleich',ifcs_cruise:'Tempomat',ifcs_speed_limiter:'Geschwindigkeitslimit',
+    ifcs_esp:'ESP',ifcs_prox_assist:'Näherungshilfe',ifcs_prox_assist_landing:'Landehilfe',
+    ifcs_stability:'Stabilität',ifcs_core:'IFCS',ifcs_wind_comp:'Windausgleich',ifcs_command_behaviour:'IFCS-Steuerung',
+    ifcs_spacebrake_boost:'Bremsboost',hud_adv_scm:'Erweitertes HUD · SCM',hud_adv_nav:'Erweitertes HUD · NAV',
+    hud_labels:'HUD-Bezeichnungen',course_prediction:'Kursvorhersage'},
+  'Antrieb & Quantum':{h2_fuel:'Wasserstoff',qt_fuel:'Quantum',boost:'Boost',boost_reserves:'Boost-Reserve',
+    boost_output:'Boost-Leistung',boost_engaged:'Boost aktiv',boost_critical:'Boost kritisch',
+    qt_dest:'Quantum-Ziel',qt_dist:'Entfernung',qt_eta:'Ankunft',qt_state:'Quantum-Antrieb',qt_spool:'Quantum-Ladung',qt_calib:'Kalibrierung'},
+  'Schiff & Schilde':{veh_name:'Schiff',veh_class:'Schiffsklasse',veh_manufacturer:'Hersteller',veh_type:'Fahrzeugtyp',
+    lights:'Beleuchtung',doors_open:'Türen',doors_lock:'Verriegelung',hull:'Hülle',shields:'Schilde',
+    shield_front:'Schild vorn',shield_back:'Schild hinten',shield_left:'Schild links',shield_right:'Schild rechts'},
+  'Systeme':{pwr_all:'Hauptstrom',pwr_plants:'Kraftwerke',pwr_engines:'Antrieb',pwr_weapons:'Waffenstrom',pwr_coolers:'Kühler',
+    pwr_life_support:'Lebenserhaltung',pwr_gravity_gen:'Schwerkraftgenerator',pwr_sensors:'Sensoren',pwr_shields:'Schildstrom',
+    pwr_shield_emitters:'Schildemitter',light_amp:'Nachtsicht',flight_light_amp:'Nachtsicht Cockpit',turret_light_amp:'Nachtsicht Turm'},
+  'Warnleuchten':{ann_pwr:'Warnung Energie',ann_wpn:'Warnung Waffen',ann_thr:'Warnung Schub',ann_shld:'Warnung Schilde',
+    ann_cool:'Warnung Kühlung',ann_qdrv:'Warnung Quantum',ann_radr:'Warnung Radar',ann_prox:'Warnung Nähe',ann_hit:'Treffer',ann_misl:'Raketenwarnung'},
+  'Taktik':{wpn_ready_count:'Waffen bereit',wpn_total_count:'Waffen gesamt',wpn_decoys:'Täuschkörper',wpn_noise:'Störfelder',
+    wpn_gimbal:'Gimbal-Lock',wpn_stagger:'Staffelfeuer',wpn_prec_lines:'Ziellinien',wpn_single_pip:'Einzel-PIP',wpn_lag_pip:'Lag-PIP',
+    wpn_pip_fade:'PIP-Ausblendung',wpn_magnified:'Vergrößerung',wpn_preset_name:'Waffengruppe'},
+  'Anzug':{heart_rate:'Herzfrequenz',oxygen:'Blutsauerstoff',health:'Gesundheit',thirst:'Flüssigkeit',hunger:'Nahrung',
+    body_temp:'Körpertemperatur',gravity:'Schwerkraft',pressure:'Druck',intoxication:'Intoxikation',locomotion:'Bewegung',
+    ext_temp:'Außentemperatur',ambient_radiation:'Umgebungsstrahlung',breathable:'Atemluft'},
+  'Spieler & Standort':{player_name:'Spielername',uec:'Kontostand (aUEC)',crime_stat:'CrimeStat',location:'Standort',
+    location_system:'System',jurisdiction:'Zuständigkeit',armistice_zone:'Waffenruhezone'},
+  'Force Feedback':{ff_ang_x_res:'Nickwiderstand',ff_ang_y_res:'Gierwiderstand',ff_ang_z_res:'Rollwiderstand',
+    ff_ang_x_damp:'Nickdämpfung',ff_ang_y_damp:'Gierdämpfung',ff_ang_z_damp:'Rolldämpfung',ff_lin_x_res:'Widerstand X',
+    ff_lin_y_res:'Widerstand Y',ff_lin_z_res:'Widerstand Z',ff_lin_x_damp:'Dämpfung X',ff_lin_y_damp:'Dämpfung Y',
+    ff_lin_z_damp:'Dämpfung Z',ff_gunfire:'Waffenrückstoß',ff_stick_shaker:'Stick Shaker'},
+  'Leistung & Netzwerk':{fps:'Bildrate',frame_ms:'Framezeit',main_ms:'Hauptthread',render_ms:'Renderzeit',
+    gpu_ms:'GPU-Zeit',vram:'Grafikspeicher',ping:'Ping',packet_loss:'Paketverlust',server_fps:'Server-Bildrate'},
+};
+const panels=Object.assign({},...Object.values(sources));

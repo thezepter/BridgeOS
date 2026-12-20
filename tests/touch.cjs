@@ -117,9 +117,24 @@ async function run(){
   assert.equal(await page.locator('#keys img[src="/helmet.svg"]').count(),1);
   await tap('Tasten bearbeiten');
   await page.locator('#addPanel').tap();
-  assert.equal(await page.locator('#actionList option[value="shields"]').count(),0);
+  assert.equal(await page.locator('#actionList option[value="shields"]').count(),1);
+  assert.equal(await page.locator('#actionList option').count(),146);
+  assert.deepEqual(await page.locator('#size option').allTextContents(),['Automatisch','Manuell']);
+  await page.locator('#category').selectOption({label:'Schiff & Schilde'});
+  await page.locator('#search').fill('huelle');
+  assert.equal(await page.locator('#actionList').inputValue(),'hull');
+  await page.locator('#search').fill('kein Ergebnis xyz');
+  assert.ok(await page.locator('#saveItem').isDisabled());
+  await page.locator('#search').fill('');
+  await page.locator('#category').selectOption('');
+  await page.locator('#actionList').selectOption('craft');
+  await tap('Speichern');
+  assert.equal(await page.locator('#keys img[src="/ship.svg"]').count(),1);
+  await page.locator('#undo').tap();
+  await page.locator('#addPanel').tap();
   await page.locator('#actionList').selectOption('mission');
-  await page.locator('#size').selectOption('wide');
+  await page.locator('#size').selectOption('manual');
+  await page.locator('#columns').fill('4');
   await tap('Speichern');
   await page.locator('#done').tap();
   await page.locator('.missionTile').tap();
@@ -166,6 +181,11 @@ async function run(){
   await page.locator('#undo').tap();
   assert.deepEqual(await pos('p0'),panel2);
   await page.locator('#addKey').tap();
+  await page.locator('#category').selectOption('Anzug');
+  await page.locator('#search').fill('visor_wipe');
+  assert.equal(await page.locator('#actionList').inputValue(),'visor_wipe');
+  await page.locator('#category').selectOption('');
+  await page.locator('#search').fill('v_invoke_ping');
   await page.locator('#actionList').selectOption('v_invoke_ping');
   await page.locator('#label').fill('Echo');
   await tap('Speichern');
@@ -179,7 +199,8 @@ async function run(){
   await page.getByText('Deflektor',{exact:true}).tap();
   await page.locator('#actionList').selectOption('hull');
   await page.locator('#label').fill('Panzerung');
-  await page.locator('#size').selectOption('wide');
+  await page.locator('#size').selectOption('manual');
+  await page.locator('#columns').fill('4');
   await tap('Speichern');
   await page.waitForTimeout(250);
   await page.screenshot({path:out+'/editor.png'});
@@ -239,6 +260,106 @@ async function run(){
   assert.equal(await page.locator('#keys article').count(),3);
   await page.locator('#done').tap();
   console.log('Touch and mouse drag, edit, profiles, reflow, undo and designs passed');
+
+  // Manual bounds, touch and mouse resizing, cancellation, migration and mixed instruments.
+  await tap('Tasten bearbeiten');
+  const span=async id=>(await pos(id)).map(v=>Number(v.split('span ')[1]));
+  const manual=async id=>{
+    await cell(id).tap();
+    await page.locator('#size').selectOption('manual');
+    await tap('Speichern');
+    await cell(id).locator('.resizeGrip').waitFor();
+  };
+  async function resize(id,dx,dy,touch=false,cancel=false) {
+    const grip=cell(id).locator('.resizeGrip');
+    const r=await grip.boundingBox();
+    const [sx,sy]=await page.locator('#keys').evaluate(el=>{
+      const css=getComputedStyle(el);
+      return [parseFloat(css.gridTemplateColumns)+parseFloat(css.columnGap),parseFloat(css.gridTemplateRows)+parseFloat(css.rowGap)];
+    });
+    const from={x:r.x+r.width-9,y:r.y+r.height-9};
+    const to={x:from.x+sx*dx,y:from.y+sy*dy};
+    if(touch){
+      await event('touchStart',from);
+      await event('touchMove',to);
+    }else{
+      await page.mouse.move(from.x,from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x,to.y,{steps:5});
+    }
+    await page.locator('.sizeMarker').waitFor();
+    // Lift immediately so the following undo also tests fast touch gestures.
+    if(touch) await event(cancel?'touchCancel':'touchEnd');
+    else await page.mouse.up();
+    await page.locator('.sizeMarker').waitFor({state:'detached'});
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    await noOverlap();
+  }
+  await manual('p0');
+  await resize('p0',1,-1,true,true);
+  assert.deepEqual(await span('p0'),[3,3]);
+  await resize('p0',1,-1,true);
+  assert.deepEqual(await span('p0'),[4,2]);
+  await page.locator('#undo').tap();
+  assert.deepEqual(await span('p0'),[3,3]);
+  await manual('k0');
+  await resize('k0',1,-1);
+  assert.deepEqual(await span('k0'),[2,1]);
+  assert.ok(await cell('k0').evaluate(el=>el.classList.contains('lever')));
+  await page.locator('#undo').tap();
+  await manual('k3');
+  await resize('k3',-1,1,true);
+  assert.deepEqual(await span('k3'),[1,2]);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await status('Demo');
+  assert.deepEqual(await span('k3'),[1,2]);
+  assert.ok(await page.locator('.resizeGrip').count()===0);
+  await tap('Tasten bearbeiten');
+  await cell('k3').tap();
+  await page.locator('#size').selectOption('auto');
+  await tap('Speichern');
+  assert.deepEqual(await span('k3'),[2,1]);
+  assert.ok(await cell('k3').locator('.resizeGrip').isHidden());
+  await page.locator('#addPanel').tap();
+  await page.locator('#category').selectOption('Instrumente');
+  await page.locator('#actionList').selectOption('pulse');
+  await page.locator('#size').selectOption('manual');
+  await page.locator('#columns').fill('3');
+  await page.locator('#rows').fill('2');
+  await page.screenshot({path:out+'/picker.png'});
+  await tap('Speichern');
+  await page.waitForTimeout(300);
+  const traces=await page.locator('#keys polyline').evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points')));
+  assert.equal(traces.length,2);
+  assert.notEqual(traces[0],traces[1]);
+  await page.locator('#addKey').tap();
+  await page.locator('#category').selectOption('Systeme');
+  await page.locator('#search').fill('v_power');
+  await page.locator('#size').selectOption('manual');
+  await page.screenshot({path:out+'/key-picker.png'});
+  await page.locator('#editor .close').tap();
+  await page.evaluate(()=>{
+    const key='bridgeos.layout.v2',saved=JSON.parse(localStorage.getItem(key));
+    for(const t of saved[0]) {
+      delete t.dims;
+      t.pos={};
+      t.size=({k0:'button',k1:'lever',p0:'short',k3:'tall',k4:'wide'})[t.uid]||'auto';
+    }
+    localStorage.setItem(key,JSON.stringify(saved));
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await status('Demo');
+  assert.deepEqual(await span('k4'),[4,1]);
+  assert.deepEqual(await span('p0'),[3,2]);
+  assert.deepEqual(await span('k3'),[2,2]);
+  assert.deepEqual(await span('k0'),[2,1]);
+  assert.deepEqual(await span('k1'),[1,2]);
+  await noOverlap();
+  await tap('Tasten bearbeiten');
+  page.once('dialog',d=>d.accept());
+  await page.locator('#restore').tap();
+  await page.locator('#done').tap();
+  console.log('Manual dimensions, touch grip, mixed sources, migration and filters passed');
 
   await tap('Auto');
   await tap('Tasten bearbeiten');

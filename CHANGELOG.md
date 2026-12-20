@@ -1,5 +1,13 @@
 # Versionsverlauf
 
+## 0.5.2
+
+- **Automatisch** und **Manuell** ersetzen die bisherigen Größenformate. Die blaue Ecke unten rechts ändert die Größe von Tasten, Schaltern und Anzeigen in Rasterstufen. Der Dialog erlaubt auch die direkte Eingabe von Spalten und Zeilen.
+- Die Vorschau zeigt die neue Größe, benachbarte Elemente weichen aus. **Rückgängig** stellt Größe und Positionen gemeinsam wieder her. Vorhandene Größen und Schaltertypen werden übernommen.
+- Jedes Profil bietet alle verfügbaren Tasten und Anzeigen. Kategorie und Suche nach Namen oder ID lassen sich kombinieren. Schaltertyp und Größe sind unabhängig.
+- Alle 138 SDK-Felder stehen als Einzelwerte zur Wahl. Zusätzliche Messwerte kommen aus dem vorhandenen Telemetriestrom. Puls und Geschwindigkeit haben getrennte Kurven.
+- Tests prüfen den SDK-Katalog, die Live-Anzeige mit dem CIG-Testserver, Größenänderungen mit Touch und Maus, Filter, Abbruch und Übernahme alter Layouts.
+
 ## 0.5.1
 
 - Neben dem Verbindungsstatus steht der aUEC-Kontostand. Antippen öffnet die Finanzen mit Sitzungsbilanz und Archiv. Die Anzeige lässt sich ausblenden.
