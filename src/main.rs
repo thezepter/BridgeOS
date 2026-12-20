@@ -261,6 +261,15 @@ fn router(panel: Panel) -> Router {
             }),
         )
         .route(
+            "/bridgeos.svg",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "image/svg+xml")],
+                    include_str!("../web/bridgeos.svg"),
+                )
+            }),
+        )
+        .route(
             "/ship.svg",
             get(|| async {
                 (
@@ -326,7 +335,7 @@ async fn main() -> Result<(), Error> {
             "--lan" => lan = Some(args.next().ok_or("Private IPv4-Adresse fehlt")?.parse()?),
             "--port" => port = Some(args.next().ok_or("Port fehlt")?.parse()?),
             "--help" | "-h" => {
-                println!("vector-panel [--browser | --no-open] [--port PORT] [--lan 192.168.1.20]");
+                println!("BridgeOS.exe [--browser | --no-open] [--port PORT] [--lan 192.168.1.20]");
                 return Ok(());
             }
             _ => return Err(format!("Unbekannter Parameter: {arg}").into()),
@@ -354,11 +363,11 @@ async fn main() -> Result<(), Error> {
     });
     if native {
         println!(
-            "VECTOR  /  Windows-Touchpanel\nAuf den Touchmonitor ziehen und Spielmodus antippen.\nBeenden mit Strg+C oder durch Schließen des Fensters."
+            "BridgeOS  /  Windows-Touchpanel\nAuf den Touchmonitor ziehen und Spielmodus antippen.\nBeenden mit Strg+C oder durch Schließen des Fensters."
         );
         #[cfg(windows)]
         std::thread::Builder::new()
-            .name("Vector UI".into())
+            .name("BridgeOS UI".into())
             .spawn(move || {
                 if let Err(e) = desktop::run(&url) {
                     eprintln!("Windows-Fenster konnte nicht geöffnet werden: {e}");
@@ -368,7 +377,7 @@ async fn main() -> Result<(), Error> {
             })?;
     } else {
         println!(
-            "VECTOR  /  Touchpanel für Star Citizen\nStart im Demomodus. Beenden mit Strg+C oder im Panel.\nPrivater Sitzungslink, bitte nicht weitergeben:\n{url}"
+            "BridgeOS  /  Touchpanel für Star Citizen\nStart im Demomodus. Beenden mit Strg+C oder im Panel.\nPrivater Sitzungslink, bitte nicht weitergeben:\n{url}"
         );
         if launch && open::that_detached(&url).is_err() {
             eprintln!("Bitte den Link im Browser öffnen.");

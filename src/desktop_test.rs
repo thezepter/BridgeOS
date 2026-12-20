@@ -8,6 +8,31 @@ use std::time::{Duration, Instant};
 use windows_sys::Win32::Graphics::Gdi::ClientToScreen;
 
 #[test]
+fn profile_upgrade_preserves_existing_data() {
+    let tmp = tempfile::tempdir().unwrap();
+    let base = tmp.path();
+    let current = base.join("BridgeOS/WebView2");
+    let legacy = base.join("VectorPanel/WebView2");
+    assert_eq!(profile_dir(base).unwrap(), current);
+    std::fs::create_dir_all(&legacy).unwrap();
+    std::fs::write(legacy.join("fixture"), "old").unwrap();
+    assert_eq!(profile_dir(base).unwrap(), current);
+    assert_eq!(
+        std::fs::read_to_string(current.join("fixture")).unwrap(),
+        "old"
+    );
+    assert!(!legacy.exists());
+    std::fs::create_dir_all(&legacy).unwrap();
+    std::fs::write(current.join("fixture"), "new").unwrap();
+    assert_eq!(profile_dir(base).unwrap(), current);
+    assert_eq!(
+        std::fs::read_to_string(current.join("fixture")).unwrap(),
+        "new"
+    );
+    assert!(legacy.exists());
+}
+
+#[test]
 fn promoted_mouse_source() {
     assert!(promoted(IMDT_TOUCH, 0));
     assert!(promoted(IMDT_PEN, 0));
@@ -97,6 +122,14 @@ fn check_window(url: String) {
         &web,
         "document.querySelector('#full')?.textContent==='Spielmodus' && document.querySelector('#status')?.textContent==='Demo'",
     );
+    assert_eq!(js(&web, "document.title"), "BridgeOS · Star Citizen");
+    assert_eq!(
+        js(&web, "document.querySelector('.brand').textContent"),
+        "BridgeOS"
+    );
+    let mut title = [0u16; 128];
+    let length = unsafe { GetWindowTextW(hwnd, title.as_mut_ptr(), title.len() as i32) };
+    assert!(String::from_utf16_lossy(&title[..length as usize]).starts_with("BridgeOS "));
     js(
         &web,
         "document.querySelector('#passphrase').value='fixture-only';document.querySelector('#connect').requestSubmit()",
@@ -151,6 +184,7 @@ fn check_window(url: String) {
             MA_NOACTIVATE as isize
         );
         assert_eq!(GetClassLongPtrW(hwnd, GCLP_HCURSOR), 0);
+        assert_ne!(GetClassLongPtrW(hwnd, GCLP_HICON), 0);
         assert_eq!(
             SendMessageW(
                 hwnd,

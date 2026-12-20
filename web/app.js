@@ -104,16 +104,22 @@ const pages = [
   ]],
 ];
 const presets = new Map(pages.flatMap(p=>p[2]).map(k=>[k[2],k]));
-const storageKey='vector.keys.v1';
+const storageKey='bridgeos.keys.v1';
+// Migrate only preferences. Authentication is always scoped to the new session.
+for (const name of ['keys.v1','auto']) {
+  const key='bridgeos.'+name;
+  const legacy=localStorage.getItem('vector.'+name);
+  if(legacy!==null && localStorage.getItem(key)===null) localStorage.setItem(key,legacy);
+}
 let saved={};
 try { saved=JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-let page=0, edit=false, follow=localStorage.getItem('vector.auto')!=='off', selected=0;
+let page=0, edit=false, follow=localStorage.getItem('bridgeos.auto')!=='off', selected=0;
 let state={status:'start',data:{},epoch:-1}, actions=new Map(), profileContext='';
 let info={}, busy=false, closed=false, toastTimer, lastFrame=Date.now(), streamController;
-const secret=location.hash.slice(1) || sessionStorage.getItem('vector.session');
+const secret=location.hash.slice(1) || sessionStorage.getItem('bridgeos.session');
 if (location.hash) {
   history.replaceState(null,'','/');
-  sessionStorage.setItem('vector.session',secret);
+  sessionStorage.setItem('bridgeos.session',secret);
 }
 const statusText={
   start:'Start',demo:'Demo',live:'Live',stale:'Veraltet',offline:'Offline',off:'Getrennt',
@@ -122,12 +128,12 @@ const statusText={
 const help={
   start:'Verbindung wird aufgebaut.',demo:'Simulierte Werte. Tastendrücke bleiben im Panel.',
   live:'Telemetrie verbunden.',stale:'Seit 5 Sekunden keine neuen Daten. Tasten gesperrt.',
-  offline:'Spiel nicht erreichbar. Vector versucht es erneut.',off:'Telemetrie getrennt. Verbinden oder Demo starten.',
+  offline:'Spiel nicht erreichbar. BridgeOS versucht es erneut.',off:'Telemetrie getrennt. Verbinden oder Demo starten.',
   connecting:'Verbindung zu Star Citizen wird aufgebaut.',waiting:'Warte auf erste Telemetriedaten.',
   rejected:'Passphrase abgelehnt. Bitte erneut aus dem Spiel kopieren.',
-  lost:'Verbindung zu Vector unterbrochen. Versuche es erneut.',
-  expired:'Sitzungslink ungültig. Aktuellen Link aus dem Vector-Fenster öffnen.',
-  closed:'Vector wurde beendet. Dieses Fenster kann geschlossen werden.',
+  lost:'Verbindung zu BridgeOS unterbrochen. Versuche es erneut.',
+  expired:'Sitzungslink ungültig. Aktuellen Link aus dem BridgeOS-Fenster öffnen.',
+  closed:'BridgeOS wurde beendet. Dieses Fenster kann geschlossen werden.',
 };
 function toast(text) {
   clearTimeout(toastTimer);
@@ -225,7 +231,7 @@ async function activate(i,btn) {
 $('auto').setAttribute('aria-pressed',String(follow));
 $('auto').onclick=()=>{
   follow=!follow;
-  localStorage.setItem('vector.auto',follow?'on':'off');
+  localStorage.setItem('bridgeos.auto',follow?'on':'off');
   $('auto').setAttribute('aria-pressed',String(follow));
   profileContext='';
   autoProfile();
@@ -345,7 +351,7 @@ function render() {
       d.mission || (d.qt_dest?'Quantum · '+d.qt_dest+'  '+(d.qt_dist||'')+'  '+(d.qt_eta||''):'Telemetrie verbunden'));
   }
   put($('details'),message);
-  if(window.vectorDesktop && !playing && state.status==='live') message='Für Touch ohne Fokuswechsel oben Spielmodus wählen';
+  if(window.bridgeOSDesktop && !playing && state.status==='live') message='Für Touch ohne Fokuswechsel oben Spielmodus wählen';
   if(playing && probeResult) message=probeResult;
   put($('message'),edit?'Bearbeitung aktiv · Taste wählen, mit dem Stift beenden':message);
   put($('context'),[d.crew_role,words[d.operator_mode]||d.operator_mode,d.fps].filter(Boolean).join('  /  '));
@@ -421,13 +427,13 @@ $('connect').onsubmit=e=>{ e.preventDefault();switchMode('live'); };
 $('off').onclick=()=>switchMode('off');
 $('demo').onclick=()=>switchMode('demo');
 $('quit').onclick=async()=>{
-  if (!confirm('Vector und alle Panel-Verbindungen beenden?')) return;
+  if (!confirm('BridgeOS und alle Panel-Verbindungen beenden?')) return;
   try {
     await request('quit',{});
     closed=true;
     streamController.abort();
     $('connection').close();
-    sessionStorage.removeItem('vector.session');
+    sessionStorage.removeItem('bridgeos.session');
     await incoming({status:'closed',data:{},epoch:-1});
     $('link').disabled=true;
   } catch(e) { toast(e.message); }
@@ -435,14 +441,14 @@ $('quit').onclick=async()=>{
 // In desktop play mode the native parent receives input. WebView2 stays
 // disabled for OS input, so it cannot ask Windows for keyboard focus.
 let playing=false, probeResult='';
-if(window.vectorDesktop) {
+if(window.bridgeOSDesktop) {
   const contacts=new Map();
   $('probeOptions').hidden=false;
   $('probe').onchange=()=>{
     window.ipc.postMessage($('probe').checked?'probe-on':'probe-off');
     probeResult='';
   };
-  window.vectorProbe=summary=>{
+  window.bridgeOSProbe=summary=>{
     if(!playing || !$('probe').checked) return;
     probeResult=summary;
     $('message').classList.add('probing');
@@ -457,7 +463,7 @@ if(window.vectorDesktop) {
     }
     return item;
   }
-  window.vectorMode=(enabled,failed=false)=>{
+  window.bridgeOSMode=(enabled,failed=false)=>{
     for(const id of contacts.keys()) clearContact(id);
     playing=enabled;
     probeResult='';
@@ -477,7 +483,7 @@ if(window.vectorDesktop) {
     else if(playing) toast('Fokusschutz aktiv · Jetzt zum Spiel wechseln');
     render();
   };
-  window.vectorContact=(phase,id,x,y)=>{
+  window.bridgeOSContact=(phase,id,x,y)=>{
     const start=clearContact(id);
     if(!playing || phase==='cancel' || x<0 || y<0 || x>=1 || y>=1) return;
     const btn=document.elementFromPoint(x*innerWidth,y*innerHeight)?.closest('button');
@@ -493,7 +499,7 @@ if(window.vectorDesktop) {
   window.ipc.postMessage('ready');
 }
 $('full').onclick=async()=>{
-  if(window.vectorDesktop) {
+  if(window.bridgeOSDesktop) {
     window.ipc.postMessage(playing?'leave':'enter');
     return;
   }

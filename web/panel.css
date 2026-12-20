@@ -11,8 +11,9 @@ main{width:min(100%,2400px);margin:auto;height:100dvh;min-height:620px;display:g
 header,footer,nav,#profiles,.brand,.caption,.position,.identity,.dialogHead,.row,button,.lamp{display:flex;align-items:center}
 .spacer{flex:1}
 header{gap:1.2vw}
-.brand{font-size:clamp(20px,1.7vw,36px);letter-spacing:.18em;font-weight:800;gap:.45em;line-height:1}
-.brand svg{height:1.12em;color:var(--blue)}
+.brand{font-size:clamp(20px,1.7vw,36px);letter-spacing:.025em;font-weight:750;gap:.42em;line-height:1;white-space:nowrap}
+.brand img{height:1.42em;width:1.42em}
+.brand b{color:var(--blue);font-weight:750}
 .game{border-left:1px solid #3b4a57;padding:.25em 0 .25em 1.4vw;font:600 var(--tiny) var(--mono);letter-spacing:.18em;color:#9eb3c3}
 button,input,select{font:inherit;color:inherit}
 button{border:1px solid transparent;justify-content:center;min-height:44px;min-width:44px;border-radius:6px;gap:.6em;cursor:pointer;background:transparent;touch-action:manipulation;transition:background-color .12s,border-color .12s,transform .12s;color:#b1c6d6;font-weight:600}
@@ -164,7 +165,7 @@ code{display:block;overflow-wrap:anywhere;user-select:text;font-size:14px;margin
  #link span{display:none}
  .metrics>div:last-child{display:none}
  .metrics b{font-size:12px}
- .brand{font-size:15px;letter-spacing:.1em}
+ .brand{font-size:15px;letter-spacing:0}
  .caption{font-size:10px}
  .caption .glyph{display:none}
  .speed,.stores{padding:10px}

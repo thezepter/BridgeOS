@@ -1,10 +1,12 @@
-VECTOR 0.3  ·  Touchpanel für Star Citizen  ·  Windows x64
+BridgeOS 0.4  ·  Touchpanel für Star Citizen  ·  Windows x64
 
-Vor dem Start eine ältere Vector-Version schließen. Star Citizen kann laufen.
+Vor dem Start eine ältere BridgeOS-Version schließen. Star Citizen kann laufen.
+Beim ersten Start übernimmt BridgeOS die bisherigen Belegungen und die
+Auto-Einstellung im selben Profil. Bestehende Einstellungen haben Vorrang.
 
-1. Vector.exe starten. Das eigene Windows-Fenster zeigt die Demo.
+1. BridgeOS.exe starten. Das eigene Windows-Fenster zeigt die Demo.
    Lass das Konsolenfenster geöffnet.
-2. Ziehe das Vector-Fenster auf den Touchmonitor.
+2. Ziehe das BridgeOS-Fenster auf den Touchmonitor.
 3. In Star Citizen unter Options → Comms, FOIP, VR & Head Tracking
    die Option Game Telemetry einschalten und Local Services Access auf
    Local Only belassen. Für die Steuerung auch Game Telemetry Actions
@@ -12,7 +14,7 @@ Vor dem Start eine ältere Vector-Version schließen. Star Citizen kann laufen.
 4. Im Panel auf Verbinden tippen und die Game Telemetry Passphrase
    aus dem Spiel einsetzen. Kein RSI- oder GameGlass-Passwort verwenden.
    Für eine reine Anzeige das Kontrollkästchen aktivieren.
-5. Oben rechts auf Spielmodus tippen. Vector füllt den Touchmonitor aus.
+5. Oben rechts auf Spielmodus tippen. BridgeOS füllt den Touchmonitor aus.
    Der grüne Knopf Spielmodus beenden zeigt an, dass der Fokusschutz aktiv ist.
 6. Einmal zurück zu Star Citizen wechseln. Beim Antippen der Tasten bleiben
    die Eingaben beim Spiel. Zum Umbelegen oder Verbinden zuerst oben rechts
@@ -28,18 +30,18 @@ Eine Berührung löst höchstens eine Aktion aus. Das Spiel kann sie abhängig
 vom Kontext ablehnen. Bei Veraltet sind die letzten Werte grau und alle
 Spielaktionen gesperrt. Die Schiffszeichnung ist ein allgemeines Schema.
 
-Zum Trennen oben Verbindung öffnen. Zum Beenden das Vector-Fenster schließen
+Zum Trennen oben Verbindung öffnen. Zum Beenden das BridgeOS-Fenster schließen
 oder im Konsolenfenster Strg+C drücken.
 
 FEHLERSUCHE
 
-Wenn nach einem Tipp im Spiel ein Mauszeiger erscheint, in Vector den
+Wenn nach einem Tipp im Spiel ein Mauszeiger erscheint, in BridgeOS den
 Spielmodus beenden. Im Dialog Verbindung die Option „Mausdiagnose im
 Spielmodus“ einschalten. Den Spielmodus wieder starten und zum Spiel
 wechseln. Nur auf den Profilnamen „Systeme“ tippen und direkt danach die
 Maus bewegen. Nach 1,3 Sekunden zeigt die Fußzeile den Windows-Zeiger,
 den Fokuswechsel und die Mausbegrenzung an. Der Profilwechsel sendet keine
-Aktion an das Spiel. Vector speichert die Messung nicht.
+Aktion an das Spiel. BridgeOS speichert die Messung nicht.
 
 Bei Offline prüfen, ob Star Citizen auf diesem PC läuft und die Telemetrie
 aktiviert ist. Nach einer abgelehnten Passphrase neu verbinden.
@@ -50,12 +52,12 @@ Die Tasten nutzen die offizielle Spiel-API und simulieren keine Tastatur.
 
 DATEN UND GRENZEN
 
-Vector läuft standardmäßig nur auf diesem PC. Es verarbeitet Telemetrie
+BridgeOS läuft standardmäßig nur auf diesem PC. Es verarbeitet Telemetrie
 für die Anzeigen und sendet manuelle Aktionen an 127.0.0.1 auf Port 2942.
 Der Host schreibt weder Passphrase noch Messwerte in eine Datei. Trennen
 oder Beenden verwirft die Verbindung. Keine Zugangsdaten im Browser speichern.
 Tastenbelegung und Auto-Einstellung bleiben im lokalen WebView2-Profil
-unter %LOCALAPPDATA%\VectorPanel\WebView2. Alte Browserbelegungen
+unter %LOCALAPPDATA%\BridgeOS\WebView2. Alte Browserbelegungen
 werden nicht automatisch übernommen.
 Der Sitzungslink gilt bis zum Beenden des Programms. Bei optional aktiviertem
 Tablet-Zugriff kann das eigene gekoppelte Gerät Telemetrie sehen und Aktionen

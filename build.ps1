@@ -20,7 +20,7 @@ try {
     try {
         $flags = if ($previousFlags) { $previousFlags -split [char]31 } else { $env:RUSTFLAGS -split '\s+' }
         $flags = @($flags | Where-Object { $_ })
-        $flags += "--remap-path-prefix=$PSScriptRoot=vector"
+        $flags += "--remap-path-prefix=$PSScriptRoot=bridgeos"
         if ($env:CARGO_HOME) { $flags += "--remap-path-prefix=$env:CARGO_HOME=cargo" }
         if ($env:RUSTUP_HOME) { $flags += "--remap-path-prefix=$env:RUSTUP_HOME=rustup" }
         $env:CARGO_ENCODED_RUSTFLAGS = $flags -join [char]31
@@ -34,9 +34,9 @@ try {
     if ($LASTEXITCODE) {throw 'Dependency metadata unavailable'}
     $version = ($meta.packages | Where-Object id -eq $meta.resolve.root).version
     if (!$version) { throw 'Application version unavailable' }
-    $release = 'Vector-' + ($version -replace '\.0$','')
+    $release = 'BridgeOS-' + ($version -replace '\.0$','')
     $out = New-Item -ItemType Directory -Force -Path (Join-Path $OutputDirectory $release)
-    Copy-Item -LiteralPath 'target/release/vector-panel.exe' -Destination "$out\Vector.exe" -Force
+    Copy-Item -LiteralPath 'target/release/bridgeos.exe' -Destination "$out\BridgeOS.exe" -Force
     Copy-Item -LiteralPath 'START.txt' -Destination $out -Force
 
     $deps = cargo tree --locked -e normal --prefix none | ForEach-Object {
@@ -50,7 +50,7 @@ try {
     Copy-Item -LiteralPath "$sdkRoot\LICENSE" -Destination "$out\CIG-LICENSE.txt" -Force
     Copy-Item -LiteralPath "$sdkRoot\NOTICE" -Destination "$out\CIG-NOTICE.txt" -Force
     $notices = [System.Text.StringBuilder]::new()
-    [void]$notices.AppendLine('Vector uses unmodified sc-telemetry-client, sc-telemetry-proto and sc-field-catalog from Cloud Imperium Games. See CIG-LICENSE.txt and CIG-NOTICE.txt. No StarDeck art or fonts are included.')
+    [void]$notices.AppendLine('BridgeOS uses unmodified sc-telemetry-client, sc-telemetry-proto and sc-field-catalog from Cloud Imperium Games. See CIG-LICENSE.txt and CIG-NOTICE.txt. No StarDeck art or fonts are included.')
     [void]$notices.AppendLine($sdk.source)
     $registry = $packages | Where-Object { $_.source -like 'registry+*' }
     foreach ($package in $registry) {
@@ -76,7 +76,7 @@ try {
     }
     [System.IO.File]::WriteAllText("$out\THIRD-PARTY.txt",$notices.ToString())
     Compress-Archive -LiteralPath $out.FullName -DestinationPath (Join-Path $OutputDirectory "$release-Windows-x64.zip") -Force
-    Get-FileHash "$out\Vector.exe" | Format-List
+    Get-FileHash "$out\BridgeOS.exe" | Format-List
 } finally {
     Pop-Location
 }

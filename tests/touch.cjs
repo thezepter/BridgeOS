@@ -9,7 +9,7 @@ const out = process.env.QA_DIR || '.work';
 fs.mkdirSync(out,{recursive:true});
 const errors=[];
 async function run(){
- const exe=process.argv[2]||'target/release/vector-panel.exe';
+ const exe=process.argv[2]||'target/release/bridgeos.exe';
  const child=spawn(exe,['--no-open','--port','0'],{windowsHide:true});
  let browser;
  try {
@@ -28,6 +28,10 @@ async function run(){
   const tap=async name=>by(name).tap();
   const status=async text=>page.locator('#status').getByText(text,{exact:true}).waitFor();
   await status('Demo');
+  assert.equal(await page.title(),'BridgeOS · Star Citizen');
+  assert.equal(await page.locator('.brand').textContent(),'BridgeOS');
+  await page.locator('.brand img').evaluate(img=>img.decode());
+  assert.equal(await page.locator('#quit').textContent(),'BridgeOS beenden');
   assert.equal(await page.locator('#keys button').count(),10);
   assert.equal(new URL(page.url()).hash,'');
   for(const [width,height] of [[1440,900],[1920,1080],[2560,1440],[3072,1280],[1280,720],[1024,600],[800,480],[390,844]]) {
@@ -35,6 +39,8 @@ async function run(){
    await page.screenshot({path:out+'/panel-'+width+'.png',fullPage:true});
    const box=await page.locator('#keys').boundingBox();
    const footer=await page.locator('footer').boundingBox();
+   const full=await page.locator('#full').boundingBox();
+   assert.ok(full.x+full.width<=width);
    assert.ok(box.x+box.width<=width);
    if(width>=800) assert.ok(footer.y+footer.height<=height+1);
    console.log(width,height,'Tasten',Math.round(box.width/(width<760?2:5)),Math.round(box.height/(width<760?5:2)));
@@ -60,6 +66,22 @@ async function run(){
   await status('Demo');
   await page.getByText('Landung',{exact:true}).waitFor();
   assert.equal(await by('Auto').getAttribute('aria-pressed'),'false');
+  // Simulate an upgrade in this isolated browser profile, keeping newer bindings.
+  await page.evaluate(()=>{
+    localStorage.setItem('vector.auto','off');
+    localStorage.setItem('vector.keys.v1',localStorage.getItem('bridgeos.keys.v1'));
+    localStorage.removeItem('bridgeos.auto');
+    localStorage.removeItem('bridgeos.keys.v1');
+  });
+  await page.reload({waitUntil:'domcontentloaded'});
+  await status('Demo');
+  await page.getByText('Landung',{exact:true}).waitFor();
+  assert.equal(await by('Auto').getAttribute('aria-pressed'),'false');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('bridgeos.auto')),'off');
+  await page.evaluate(()=>localStorage.setItem('vector.keys.v1','{}'));
+  await page.reload({waitUntil:'domcontentloaded'});
+  await status('Demo');
+  await page.getByText('Landung',{exact:true}).waitFor();
   await tap('Verbinden');
   await page.screenshot({path:out+'/connect.png'});
   await tap('Trennen');
@@ -70,7 +92,7 @@ async function run(){
   await status('Demo');
   await tap('Verbinden');
   page.once('dialog',d=>d.accept());
-  await tap('Vector beenden');
+  await tap('BridgeOS beenden');
   await status('Beendet');
   if(child.exitCode===null)await once(child,'exit');
   assert.equal(child.exitCode,0);

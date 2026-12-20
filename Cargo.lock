@@ -219,6 +219,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "bridgeos"
+version = "0.4.0"
+dependencies = [
+ "axum",
+ "axum-server",
+ "open",
+ "qrcode",
+ "raw-window-handle",
+ "rcgen",
+ "ring",
+ "rustls",
+ "sc-field-catalog",
+ "sc-telemetry-client",
+ "sc-telemetry-mock",
+ "sc-telemetry-proto",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-stream",
+ "tower",
+ "windows-sys 0.61.2",
+ "winresource",
+ "wry",
+]
+
+[[package]]
 name = "bytes"
 version = "1.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2442,31 +2469,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
-name = "vector-panel"
-version = "0.3.0"
-dependencies = [
- "axum",
- "axum-server",
- "open",
- "qrcode",
- "raw-window-handle",
- "rcgen",
- "ring",
- "rustls",
- "sc-field-catalog",
- "sc-telemetry-client",
- "sc-telemetry-mock",
- "sc-telemetry-proto",
- "serde",
- "serde_json",
- "tokio",
- "tokio-stream",
- "tower",
- "windows-sys 0.61.2",
- "wry",
-]
-
-[[package]]
 name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2835,6 +2837,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "winresource"
+version = "0.1.34"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a2bc6d36480b829272a5bdabf08e6dca8004761c1da7e35efef800540c66221b"
+dependencies = [
+ "version_check",
 ]
 
 [[package]]

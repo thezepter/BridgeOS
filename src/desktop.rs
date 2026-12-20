@@ -7,7 +7,7 @@ use std::{
     cell::{Cell, RefCell},
     io,
     num::NonZeroIsize,
-    path::PathBuf,
+    path::{Path, PathBuf},
     ptr::null_mut,
     rc::Rc,
 };
@@ -235,7 +235,7 @@ fn end_probe(hwnd: HWND) {
     );
     if let Some(web) = view() {
         let _ = web.evaluate_script(&format!(
-            "window.vectorProbe?.({})",
+            "window.bridgeOSProbe?.({})",
             serde_json::json!(summary)
         ));
     }
@@ -270,9 +270,9 @@ fn touch_feedback(hwnd: HWND, play: bool) {
 
 fn sync_mode(web: &WebView) {
     let _ = web.evaluate_script(if game_mode() {
-        "window.vectorMode?.(true)"
+        "window.bridgeOSMode?.(true)"
     } else {
-        "window.vectorMode?.(false)"
+        "window.bridgeOSMode?.(false)"
     });
 }
 
@@ -307,7 +307,7 @@ fn enter(hwnd: HWND, web: &WebView, target: RECT) -> bool {
     if game_mode() {
         return true;
     }
-    // This code runs only on the owning STA, on Vector's own two windows.
+    // This code runs only on the owning STA, on BridgeOS's own two windows.
     unsafe {
         let mut rect = RECT::default();
         if GetWindowRect(hwnd, &mut rect) == 0 {
@@ -391,7 +391,7 @@ fn contact(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) {
     };
     // Only numeric coordinates and a fixed phase cross the boundary.
     let script = format!(
-        "window.vectorContact?.('{phase}',{id},{}/{},{}/{})",
+        "window.bridgeOSContact?.('{phase}',{id},{}/{},{}/{})",
         p.x, r.right, p.y, r.bottom
     );
     let _ = web.evaluate_script(&script);
@@ -486,7 +486,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
             if let Some(web) = view()
                 && !full_monitor(hwnd).is_some_and(|r| enter(hwnd, &web, r))
             {
-                let _ = web.evaluate_script("window.vectorMode?.(false,true)");
+                let _ = web.evaluate_script("window.bridgeOSMode?.(false,true)");
             }
         }
         LEAVE => {
@@ -541,10 +541,12 @@ fn create_window() -> io::Result<Window> {
     unsafe {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let instance = GetModuleHandleW(null_mut());
-        let class = w!("Vector.TouchPanel.v2");
+        let class = w!("BridgeOS.TouchPanel.v2");
         let wc = WNDCLASSW {
             lpfnWndProc: Some(procedure),
             hInstance: instance,
+            // Win32's MAKEINTRESOURCEW(1) selects the icon embedded by build.rs.
+            hIcon: LoadIconW(instance, std::ptr::without_provenance(1)),
             lpszClassName: class,
             // A class cursor can reassert the standard arrow on every move.
             hCursor: null_mut(),
@@ -554,7 +556,7 @@ fn create_window() -> io::Result<Window> {
         let hwnd = CreateWindowExW(
             0,
             class,
-            w!("Vector 0.3  ·  Star Citizen"),
+            w!("BridgeOS 0.4  ·  Star Citizen"),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
@@ -585,7 +587,7 @@ fn attach(win: &Window, url: &str, context: &mut WebContext) -> wry::Result<WebV
         .with_default_context_menus(false)
         .with_navigation_handler(move |uri| uri.split('#').next() == Some(&base))
         .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
-        .with_initialization_script("window.vectorDesktop=true;")
+        .with_initialization_script("window.bridgeOSDesktop=true;")
         .with_ipc_handler(move |req| {
             let body = req.body().as_str();
             let command = match body {
@@ -613,10 +615,27 @@ impl Drop for Window {
     }
 }
 
+fn profile_dir(local: &Path) -> io::Result<PathBuf> {
+    let app = local.join("BridgeOS");
+    let profile = app.join("WebView2");
+    let previous = local.join("VectorPanel");
+    let old_profile = previous.join("WebView2");
+    if !profile.try_exists()? && old_profile.try_exists()? {
+        // Migrate on the same volume before WebView2 opens its profile.
+        // Leave unrelated files and any existing BridgeOS data in place.
+        if !app.try_exists()? && std::fs::read_dir(&previous)?.count() == 1 {
+            std::fs::rename(previous, app)?;
+        } else {
+            std::fs::create_dir_all(&app)?;
+            std::fs::rename(old_profile, &profile)?;
+        }
+    }
+    Ok(profile)
+}
+
 pub fn run(url: &str) -> Result<(), crate::Error> {
-    let dir = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA fehlt")?)
-        .join("VectorPanel")
-        .join("WebView2");
+    let local = PathBuf::from(std::env::var_os("LOCALAPPDATA").ok_or("LOCALAPPDATA fehlt")?);
+    let dir = profile_dir(&local)?;
     let mut context = WebContext::new(Some(dir));
     let window = create_window()?;
     let web = attach(&window, url, &mut context)?;
@@ -637,9 +656,9 @@ pub fn show_error() {
         MessageBoxW(
             null_mut(),
             w!(
-                "Vector konnte das Touchfenster nicht öffnen. Bitte die Microsoft Edge WebView2 Runtime prüfen. Der Start mit --browser ist nur ohne Fokusschutz möglich."
+                "BridgeOS konnte das Touchfenster nicht öffnen. Bitte ältere Versionen schließen und die Microsoft Edge WebView2 Runtime prüfen. Der Start mit --browser ist nur ohne Fokusschutz möglich."
             ),
-            w!("Vector"),
+            w!("BridgeOS"),
             MB_ICONERROR,
         );
     }

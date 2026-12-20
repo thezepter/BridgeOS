@@ -1,9 +1,13 @@
 [package]
-name = "vector-panel"
-version = "0.3.0"
+name = "bridgeos"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.95"
 publish = false
+description = "BridgeOS - Touchpanel für Star Citizen"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1.34", default-features = false }
 
 [dependencies]
 sc-telemetry-client = { git = "https://github.com/cig-oss/sc-stardeck-plugin", rev = "8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b" }
@@ -31,6 +35,7 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [dev-dependencies]
+tempfile = "3"
 sc-telemetry-mock = { git = "https://github.com/cig-oss/sc-stardeck-plugin", rev = "8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b" }
 tower = { version = "0.5", features = ["util"] }
 
