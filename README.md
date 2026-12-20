@@ -1,0 +1,104 @@
+# BridgeOS · Vector für Star Citizen
+
+Vector zeigt auf einem zweiten Bildschirm Flugdaten, Schiffsstatus und Reserven aus Star Citizen. Mit einem Fingertipp lassen sich zum Beispiel Fahrwerk, Licht und VTOL bedienen. Der Rust-Host verbindet sich direkt mit der offiziellen Telemetrie-Schnittstelle des Spiels. Du brauchst weder GameGlass noch REA, ein Stream Deck oder einen zusätzlichen Eingabetreiber.
+
+**[Vector 0.3.0 für Windows x64 herunterladen](https://github.com/thezepter/BridgeOS/releases/download/v0.3.0/Vector-0.3-Windows-x64.zip)** · [Kurzanleitung](START.txt) · [Versionsverlauf](CHANGELOG.md) · [Selbst bauen](#quellcode-und-build)
+
+![Demo mit Flugdaten, Schiffsstatus und zehn Tasten für das Flugprofil](Vorschau.png)
+
+## Installation und erster Start
+
+1. Das Windows-Paket `Vector-0.3-Windows-x64.zip` unter [Releases](https://github.com/thezepter/BridgeOS/releases/latest) auswählen und vollständig entpacken. Das von GitHub angebotene Quellcodearchiv enthält keine ausführbare Datei.
+2. Eine ältere Vector-Instanz schließen. `Vector.exe` starten und das Konsolenfenster geöffnet lassen. Für das Touchfenster wird die [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) benötigt.
+3. In der Demo kannst du alle Profile ausprobieren. Bis du die Verbindung einrichtest, sendet Vector keine Befehle an das Spiel.
+4. Für den ersten Live-Test die [Telemetrie im Spiel einrichten](#spiel-und-bedienung) und in Vector bei **Verbinden** die Option **Nur anzeigen** aktivieren. Wenn die Daten ankommen, kannst du die Verbindung mit aktivierten Spielaktionen erneut herstellen.
+
+Beim Update bleiben die Tastenbelegungen im Windows-Profil erhalten. Die Spiel-Passphrase wird bei jedem Programmstart neu eingegeben.
+
+## Spielmodus am Touchmonitor
+
+1. Vector.exe starten, das Fenster auf den Touchmonitor ziehen und die Verbindung einrichten.
+2. Oben rechts **Spielmodus** antippen. Der grüne Knopf **Spielmodus beenden** zeigt, dass der Fokusschutz aktiv ist.
+3. Einmal zu Star Citizen wechseln. Jetzt lassen sich die Tasten, die Profile und Auto bedienen. Zum Bearbeiten oder erneuten Verbinden den Spielmodus verlassen.
+
+Im Spielmodus empfängt das Windows-Fenster die Kontakte und lässt WebView2 nur die Anzeige und die Bedienlogik verarbeiten. Es nutzt [WS_EX_NOACTIVATE](https://learn.microsoft.com/windows/win32/winmsg/extended-window-styles) und beantwortet die Windows-Anfragen [WM_POINTERACTIVATE](https://learn.microsoft.com/windows/win32/inputmsg/wm-pointeractivate) sowie [WM_MOUSEACTIVATE](https://learn.microsoft.com/windows/win32/inputdev/wm-mouseactivate) ohne Aktivierung. Vector setzt den Fokus anderer Fenster nicht um. Der Schutz gilt ausschließlich für diesen Modus. Alte Browser-Tabs nach dem Umstieg schließen.
+
+### Mauszeiger nach einem Tipp
+
+Ab Version 0.3 filtert Vector im Spielmodus zusätzliche Mausnachrichten heraus, die Windows aus Touch- und Stifteingaben erzeugt. Das Fenster setzt bei Berührung keinen Standardpfeil. Die Mausposition, die Mausbegrenzung und die globalen Zeigereinstellungen bleiben unverändert. Ein ähnliches Verhalten in Star Citizen mit einem anderen Touchpanel beschreibt der [Fehlerbericht STARC-226735](https://jira.external-share.com/issue/8c03f3e8-a6ae-41cb-9622-39f98e413075/BGMR-20026).
+
+Um einen verbleibenden Fehler einzugrenzen, im Dialog **Verbindung** die **Mausdiagnose im Spielmodus** einschalten. In den Spielmodus wechseln und Star Citizen wieder aktivieren. Dann auf den Profilnamen **Systeme** tippen und direkt danach die Maus bewegen. Der Profilwechsel bleibt lokal und sendet keinen Spielbefehl. Die Fußzeile vergleicht den Windows-Zeiger, das aktive Fenster und die Mausbegrenzung beim ersten Kontakt und 1,3 Sekunden später. **Touch** bedeutet, dass Windows den Zeiger wegen Touch oder Stift unterdrückt. **Außerhalb** bezieht sich auf das Vector-Fenster. Einen vom Spiel selbst gezeichneten Zeiger erkennt die Diagnose nicht. Vector speichert die Messwerte nicht und sendet sie an kein anderes Gerät.
+
+## Spiel und Bedienung
+
+- Die Demo startet ohne Kontakt zum Spiel. Sie zeigt Beispielwerte und bestätigt Berührungen lokal.
+- In den Star-Citizen-Optionen unter **Comms, FOIP, VR & Head Tracking** die Option **Game Telemetry** einschalten. **Local Services Access** auf **Local Only** lassen. Nur für Steuerung auch **Game Telemetry Actions** aktivieren. **Game Telemetry Debug Info** ist optional.
+- In Vector **Verbinden** wählen und die Spiel-Telemetrie-Passphrase einsetzen. **Nur anzeigen** blockiert Aktionen serverseitig für alle verbundenen Oberflächen. Bei einer neuen Passphrase im Spiel erneut verbinden.
+- **Flug**, **Systeme**, **Taktik**, **Industrie** und **Anzug** bieten je zehn Plätze. **Auto** folgt der Rolle und dem Betriebsmodus. Die manuell gewählte Seite bleibt bis zum nächsten Kontextwechsel. Mit dem Stift lassen sich Belegung, Beschriftung und bei passenden Aktionen die Haltedauer ändern.
+- Die vom Spiel gemeldete Liste entscheidet über zulässige Aktionen. Welche davon in der aktuellen Situation funktionieren, entscheidet das Spiel beim Tastendruck. Selbstzerstörung, Schleudersitz, Notausstieg und Abwurf flüchtiger Ladung sind zusätzlich gesperrt. Es gibt keine Makros, Tastatursimulation oder automatischen Aktionen.
+- Die Schiffszeichnung dient als Schema für jedes Schiff. Messwerte erscheinen nur, wenn der aktuelle Spielkontext sie enthält. Die Geschwindigkeit wird in m/s angezeigt. Im Anzugprofil stehen Vitaldaten im Vordergrund.
+
+## Verbindung und Daten
+
+Der Rust-Host öffnet standardmäßig nur 127.0.0.1 auf Port 47294. Das eigene Fenster hält den Zugriffsschlüssel im Sitzungsspeicher. Belegung und Auto-Einstellung bleiben im eigenen Profil unter `%LOCALAPPDATA%\VectorPanel\WebView2`. Einstellungen aus dem früheren Browserprofil werden nicht automatisch übernommen. Im optionalen Browserbetrieb bleibt Port 47292 voreingestellt.
+
+Nach einem manuellen Verbindungsaufbau verwendet der Host die [offizielle Telemetry API](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/telemetry/) über lokales gRPC an 127.0.0.1 auf Port 2942. Die Spiel-Passphrase wird nur am PC eingegeben. Der Host legt keine Datei mit Zugangsdaten oder Telemetrie an. Den Link und die Passphrase privat halten und die Browser-Passwortspeicherung für dieses Formular ablehnen. Mit **Trennen** oder **Vector beenden** wird der Client verworfen. Ein Tab allein beendet den Host nicht.
+
+Der SDK-Client liest TelemetryStream, ListTriggerableActions und TriggerGameAction. Vector gibt nur ausgewählte Anzeigefelder weiter. Die Oberfläche erhält den aktuellen Stand über einen HTTP-Datenstrom mit maximal 20 Aktualisierungen pro Sekunde. Bei unveränderten Daten sendet der Host ein Lebenszeichen alle zwei Sekunden. Fünf Sekunden ohne neue Sequenznummer führen zum Status **Veraltet**. Aktionen werden dann abgewiesen. Der Client versucht nach einer unterbrochenen Verbindung automatisch, sie wiederherzustellen. Ein abgelehnter Zugang benötigt eine neue Eingabe.
+
+### Optionale Startparameter
+
+| Parameter | Wirkung |
+| --- | --- |
+| `--browser` | Im Standardbrowser öffnen, ohne Windows-Fokusschutz |
+| `--no-open` | Sitzungslink nur im Konsolenfenster anzeigen |
+| `--port 47292` | Lokalen HTTP-Port wählen, mit 0 einen freien Port zuweisen |
+| `--lan 192.168.1.20` | Zusätzlich HTTPS auf der angegebenen privaten IPv4-Adresse des PCs und Port 47293 anbieten |
+
+Für den Touchmonitor am PC sind keine Parameter nötig. Den optionalen LAN-Modus nur für ein eigenes Tablet im vertrauten lokalen Netz benutzen. Die Beispiel-IP durch die private IP des PCs ersetzen. Im lokalen Verbindungsdialog erscheint **Tablet koppeln**. Das startbezogene TLS-Zertifikat ist selbstsigniert. Vergleiche den SHA-256-Fingerabdruck mit dem im PC-Panel gezeigten Wert. Bei Abweichung oder fehlender Prüfmöglichkeit keine Verbindung herstellen. Der QR-Code berechtigt während dieser Sitzung zur Anzeige und bei aktivierter Steuerung zu Spielaktionen. Er enthält keine Spiel-Passphrase. Das Tablet kann den Host weder umkonfigurieren noch beenden. Vector ändert keine Firewall-Regeln. Spielport 2942 im lokalen Modus belassen.
+
+## Fehler eingrenzen
+
+| Beobachtung | Nächster Schritt |
+| --- | --- |
+| Vector startet nicht oder meldet einen belegten Port | Eine noch laufende Version schließen. Für einen Test wählt `Vector.exe --port 0` einen freien Port. |
+| **Offline** oder **Passphrase** | Star Citizen starten, Game Telemetry einschalten und die aktuelle Telemetrie-Passphrase erneut eingeben. |
+| Werte erscheinen grau oder die Tasten sind gesperrt | Bei **Veraltet** neue Spielwerte abwarten. Bei **Live** die Einstellung **Nur anzeigen**, die Freigabe von Game Telemetry Actions und die aktuelle Rolle im Spiel prüfen. |
+| Das Spiel verliert nach einem Tipp den Fokus | Das Windows-Fenster öffnen und den [Spielmodus](#spielmodus-am-touchmonitor) einschalten. |
+| Der Mauszeiger bleibt sichtbar | Die [Mausdiagnose](#mauszeiger-nach-einem-tipp) einschalten und den Profilwechsel testen. |
+
+Für Unterstützung und allgemeine Fragen zum Datenschutz erreichst du das Projekt über [BridgeOS Issues](https://github.com/thezepter/BridgeOS/issues). Für eine Fehlermeldung reichen zunächst Vector-Version, Spielversion, Windows-Version, Bildschirmauflösung und die Schritte zum Nachstellen. Die Meldungen sind öffentlich. Passphrasen, Sitzungslinks, QR-Codes und persönliche Spieldaten bitte weglassen.
+
+## Quellcode und Build
+
+- `src/telemetry.rs` liest aus den SDK-Kanälen, wertet Datenalter und Berechtigungen aus und liefert Beispieldaten.
+- `src/main.rs` enthält Startlogik, Sitzungsverwaltung, Webserver und API. `web/` enthält den Browserclient.
+- `src/desktop.rs` implementiert Windows-Fenster, Eingabebehandlung und Spielmodus. `src/desktop_test.rs` prüft den Weg von den Fensternachrichten bis zur gRPC-Testinstanz.
+- Die Abhängigkeiten aus [CIGs StarDeck-Repository](https://github.com/cig-oss/sc-stardeck-plugin/tree/8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b) sind auf Revision `8e7c47f` (StarDeck v1.0.1) festgelegt. Die vier Crates für Client, Protokoll, Katalog und Testserver bleiben unverändert. Bei einem inkompatiblen Spielupdate diese vier gemeinsam gegen das [passende SDK](https://developers.robertsspaceindustries.com/) prüfen. Die Kompatibilität kann sich zwischen Spielversionen ändern.
+- Voraussetzungen sind PowerShell 7, Rust ab 1.95 mit MSVC, Visual Studio C++ Build Tools, ein Windows SDK, Git und protoc. Das Skript findet optionale lokale Installationen von Rust und protoc unter `.work/`. Alternativ kann `PROTOC` auf die ausführbare Datei verweisen.
+- Aus PowerShell 7 im Projektordner `./build.ps1` ausführen. Das Skript testet und baut mit Cargo.lock und erstellt den Versionsordner unter `dist` und das ZIP samt Lizenztexten. Bei der ersten Auflösung ist Internetzugriff für GitHub und crates.io erforderlich.
+- Einzelne Prüfungen bei eingerichteter Toolchain mit `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` und `cargo test --locked` ausführen. Zusätzliche Browserprüfungen benötigen Node, ein auflösbares playwright-core und dessen Chromium. Mit `cargo test --locked -- --include-ignored` läuft auch der Touch-Test mit CIGs gRPC-Testserver. `node tests/touch.cjs dist/Vector-0.3/Vector.exe` prüft die Release-Datei im Demobetrieb.
+
+### Änderungen testen und veröffentlichen
+
+Für den vollständigen Testlauf muss die WebView2 Runtime installiert sein. Node muss `playwright-core` mit einem passenden Chromium finden. Die Tests verwenden Demo- und Testdaten. Ein laufendes Spiel und eine echte Passphrase sind dafür entbehrlich.
+
+```powershell
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked -- --include-ignored
+./build.ps1 -OutputDirectory dist/github
+node tests/touch.cjs dist/github/Vector-0.3/Vector.exe
+```
+
+Nach erfolgreichen Tests die zugehörigen Änderungen an Code, README und [Versionsverlauf](CHANGELOG.md) gemeinsam einchecken. Für eine neue Version die Nummern in Cargo.toml, Cargo.lock, Fenstertitel, Kurzanleitung und Downloadlinks abgleichen. Das Windows-ZIP mit den Lizenztexten gehört zum jeweiligen GitHub-Release. Vor der Veröffentlichung den Paketinhalt und die SHA-256-Prüfsumme kontrollieren.
+
+## Prüfung und Grenzen
+
+Der Windows-Test verwendet ein unsichtbares WebView2-Fenster, adressierte Windows-Nachrichten und einen lokalen CIG-Testserver. Er prüft Aktivierungsantworten, Touch, Maus, abgebrochene Kontakte und Rückkehr zur Einrichtung. Die übrigen Tests decken unter anderem eine abgelehnte Passphrase, Anzeigemodus, Kontextwechsel, manuelles Auslösen, Haltedauer, eingefrorene Frames, getrennte Sitzungsrechte und lokale TLS-Initialisierung ab. Der Demo-Browsertest prüft acht Ansichtsgrößen von 390 × 844 bis 3072 × 1280. Ein echter Spielflug, der physische Touchmonitor, der Spielton und ein separates Tablet wurden nicht getestet.
+
+## Projekt und Komponenten
+
+Vector ist ein kostenloses, unabhängiges Projekt für Star Citizen. Es wird von RSI, Cloud Imperium Games und GameGlass weder herausgegeben noch unterstützt. Die Bedienoberfläche, Symbole und das Schiffsschema sind eigene Entwürfe. Vector verwendet keine GameGlass-Konten oder Shards.
+
+Die SDK-Komponenten von CIG werden unverändert eingebunden. Für sie gelten die [CIG-Lizenz](https://github.com/cig-oss/sc-stardeck-plugin/blob/8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b/LICENSE) und die [Hinweise von CIG](https://github.com/cig-oss/sc-stardeck-plugin/blob/8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b/NOTICE). Das Windows-Paket enthält die beiden Texte und die Lizenzhinweise der weiteren Bibliotheken.

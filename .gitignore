@@ -1,0 +1,16 @@
+/.work/
+/target/
+/dist/
+/GameGlass.exe
+/ANALYSE.md
+/.codex/
+/.agents/
+/.aws/
+node_modules/
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+*.log

@@ -1,0 +1,72 @@
+VECTOR 0.3  ·  Touchpanel für Star Citizen  ·  Windows x64
+
+Vor dem Start eine ältere Vector-Version schließen. Star Citizen kann laufen.
+
+1. Vector.exe starten. Das eigene Windows-Fenster zeigt die Demo.
+   Lass das Konsolenfenster geöffnet.
+2. Ziehe das Vector-Fenster auf den Touchmonitor.
+3. In Star Citizen unter Options → Comms, FOIP, VR & Head Tracking
+   die Option Game Telemetry einschalten und Local Services Access auf
+   Local Only belassen. Für die Steuerung auch Game Telemetry Actions
+   einschalten. Die Debug-Statistiken sind optional.
+4. Im Panel auf Verbinden tippen und die Game Telemetry Passphrase
+   aus dem Spiel einsetzen. Kein RSI- oder GameGlass-Passwort verwenden.
+   Für eine reine Anzeige das Kontrollkästchen aktivieren.
+5. Oben rechts auf Spielmodus tippen. Vector füllt den Touchmonitor aus.
+   Der grüne Knopf Spielmodus beenden zeigt an, dass der Fokusschutz aktiv ist.
+6. Einmal zurück zu Star Citizen wechseln. Beim Antippen der Tasten bleiben
+   die Eingaben beim Spiel. Zum Umbelegen oder Verbinden zuerst oben rechts
+   den Spielmodus beenden. Im Einrichtungsfenster gilt der normale Fokus.
+
+BEDIENUNG
+
+Auto folgt der Rolle und dem Betriebsmodus. Für eine feste Seite Auto
+ausschalten. Der Stift schaltet die Bearbeitung ein. Taste antippen,
+Aktion und Beschriftung wählen, speichern und den Stift erneut antippen.
+Unterstützt das Spiel eine Haltedauer, lässt sie sich dort einstellen.
+Eine Berührung löst höchstens eine Aktion aus. Das Spiel kann sie abhängig
+vom Kontext ablehnen. Bei Veraltet sind die letzten Werte grau und alle
+Spielaktionen gesperrt. Die Schiffszeichnung ist ein allgemeines Schema.
+
+Zum Trennen oben Verbindung öffnen. Zum Beenden das Vector-Fenster schließen
+oder im Konsolenfenster Strg+C drücken.
+
+FEHLERSUCHE
+
+Wenn nach einem Tipp im Spiel ein Mauszeiger erscheint, in Vector den
+Spielmodus beenden. Im Dialog Verbindung die Option „Mausdiagnose im
+Spielmodus“ einschalten. Den Spielmodus wieder starten und zum Spiel
+wechseln. Nur auf den Profilnamen „Systeme“ tippen und direkt danach die
+Maus bewegen. Nach 1,3 Sekunden zeigt die Fußzeile den Windows-Zeiger,
+den Fokuswechsel und die Mausbegrenzung an. Der Profilwechsel sendet keine
+Aktion an das Spiel. Vector speichert die Messung nicht.
+
+Bei Offline prüfen, ob Star Citizen auf diesem PC läuft und die Telemetrie
+aktiviert ist. Nach einer abgelehnten Passphrase neu verbinden.
+Der Spielmodus erfordert die Microsoft Edge WebView2 Runtime. Falls du
+den alten Browser-Tab noch geöffnet hast, schließe ihn. Die frühere
+Browseransicht bleibt über --browser erreichbar. Sie hat keinen Fokusschutz.
+Die Tasten nutzen die offizielle Spiel-API und simulieren keine Tastatur.
+
+DATEN UND GRENZEN
+
+Vector läuft standardmäßig nur auf diesem PC. Es verarbeitet Telemetrie
+für die Anzeigen und sendet manuelle Aktionen an 127.0.0.1 auf Port 2942.
+Der Host schreibt weder Passphrase noch Messwerte in eine Datei. Trennen
+oder Beenden verwirft die Verbindung. Keine Zugangsdaten im Browser speichern.
+Tastenbelegung und Auto-Einstellung bleiben im lokalen WebView2-Profil
+unter %LOCALAPPDATA%\VectorPanel\WebView2. Alte Browserbelegungen
+werden nicht automatisch übernommen.
+Der Sitzungslink gilt bis zum Beenden des Programms. Bei optional aktiviertem
+Tablet-Zugriff kann das eigene gekoppelte Gerät Telemetrie sehen und Aktionen
+auslösen. Verwende diese Option ausschließlich in einem privaten Netz.
+
+Kostenloses, unabhängiges Projekt. Kein offizieller Support durch
+RSI, Cloud Imperium Games oder GameGlass. Kein Import von GameGlass-Shards.
+Die Spiel-API kann sich ändern. Hinweise zu den unveränderten CIG-Komponenten
+stehen in CIG-LICENSE.txt und CIG-NOTICE.txt. Hinweise zu den weiteren
+Bibliotheken stehen in THIRD-PARTY.txt. Für Unterstützung und allgemeine
+Fragen zum Datenschutz erreichst du das Projekt unter
+https://github.com/thezepter/BridgeOS/issues
+Die Beiträge sind öffentlich. Keine persönlichen Daten, QR-Codes,
+Sitzungslinks oder Passphrasen posten.

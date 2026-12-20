@@ -1,0 +1,42 @@
+[package]
+name = "vector-panel"
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+sc-telemetry-client = { git = "https://github.com/cig-oss/sc-stardeck-plugin", rev = "8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b" }
+sc-telemetry-proto = { git = "https://github.com/cig-oss/sc-stardeck-plugin", rev = "8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b" }
+sc-field-catalog = { git = "https://github.com/cig-oss/sc-stardeck-plugin", rev = "8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b" }
+tokio = { version = "1", features = ["rt", "net", "macros", "sync", "time", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+axum-server = { version = "0.8", default-features = false, features = ["tls-rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "crypto"] }
+ring = "0.17"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+open = { version = "5", features = ["shellexecute-on-windows"] }
+
+[target.'cfg(windows)'.dependencies]
+wry = { version = "0.58.2", default-features = false }
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_LibraryLoader",
+    "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_TabletPC", "Win32_UI_Controls"
+] }
+
+[dev-dependencies]
+sc-telemetry-mock = { git = "https://github.com/cig-oss/sc-stardeck-plugin", rev = "8e7c47f9f8834e31eb4363d9aff0d7fbd1ffc78b" }
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+codegen-units = 1
+panic = "abort"
