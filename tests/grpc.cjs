@@ -26,6 +26,17 @@ async function run(){
   await page.getByText('90%',{exact:true}).waitFor();
   assert.equal(await page.locator('#keys button:disabled').count(),10);
   assert.equal(await page.getByRole('button',{name:'Anzug',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#balance').textContent(),'1.234.567');
+  await page.locator('#book').tap();
+  await page.getByText('Ziel <A> mit 3 Kisten',{exact:true}).waitFor();
+  assert.ok(await page.locator('#timeLeft').evaluate(e=>e.classList.contains('urgent')));
+  await page.locator('[data-tab="past"]').tap();
+  await page.locator('.visit').first().tap();
+  await page.getByText('Ziel <A> mit 3 Kisten',{exact:true}).waitFor();
+  await page.locator('#backList').tap();
+  await page.locator('[data-tab="finance"]').tap();
+  await page.getByText('Referenz',{exact:true}).waitFor();
+  await page.locator('#closeBook').tap();
   await connect('test-only');
   await page.getByText('mobiGlas',{exact:true}).tap();
   await page.getByText('mobiGlas bestätigt',{exact:true}).waitFor();
@@ -38,6 +49,10 @@ async function run(){
   await page.getByText('Ping',{exact:true}).tap();
   await page.getByText('Ping bestätigt',{exact:true}).waitFor();
   await status('Veraltet');
+  assert.equal(await page.locator('#balance').innerText(),'—');
+  await page.locator('#book').tap();
+  await page.getByText('Telemetrie veraltet',{exact:true}).waitFor();
+  await page.locator('#closeBook').tap();
   assert.equal(await page.locator('#keys button:disabled').count(),10);
   assert.deepEqual(errors,[]);
   console.log('Touch → HTTP → gRPC checked');

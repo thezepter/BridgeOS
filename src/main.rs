@@ -1,5 +1,6 @@
 #[cfg(windows)]
 mod desktop;
+mod journal;
 mod telemetry;
 
 use axum::{
@@ -35,6 +36,7 @@ type ApiError = (StatusCode, &'static str);
 #[derive(Clone)]
 struct Core {
     hub: Arc<Mutex<Hub>>,
+    journal: Arc<Mutex<journal::Journal>>,
     game_addr: String,
     frames: watch::Sender<Bytes>,
     shutdown: watch::Sender<bool>,
@@ -46,6 +48,7 @@ impl Core {
         let frames = watch::channel(Bytes::new()).0;
         let core = Self {
             hub,
+            journal: Arc::new(Mutex::new(journal::Journal::local())),
             game_addr: "127.0.0.1:2942".into(),
             frames,
             shutdown: watch::channel(false).0,
@@ -57,11 +60,21 @@ impl Core {
             tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
             loop {
                 tick.tick().await;
-                if publisher.frames.receiver_count() == 0 {
-                    continue;
-                }
                 let now = Instant::now();
-                let screen = publisher.hub.lock().unwrap().sample(now);
+                let mut screen = {
+                    let mut hub = publisher.hub.lock().unwrap();
+                    if publisher.frames.receiver_count() == 0
+                        && !matches!(hub.source, Source::Live(_))
+                    {
+                        continue;
+                    }
+                    hub.sample(now)
+                };
+                publisher
+                    .journal
+                    .lock()
+                    .unwrap()
+                    .observe(&mut screen, journal::now_ms());
                 let mut bytes = serde_json::to_vec(&screen).expect("serializable screen");
                 bytes.push(b'\n');
                 if heartbeat.elapsed() >= Duration::from_secs(2)
@@ -225,13 +238,24 @@ fn router(panel: Panel) -> Router {
                 }),
             );
     if p.local {
-        api = api.route("/connect", post(connect)).route(
-            "/quit",
-            post(|State(p): State<Arc<Panel>>| async move {
-                p.core.shutdown.send_replace(true);
-                StatusCode::NO_CONTENT
-            }),
-        );
+        api = api
+            .route(
+                "/journal/{offset}",
+                get(
+                    |State(p): State<Arc<Panel>>,
+                     axum::extract::Path(offset): axum::extract::Path<usize>| async move {
+                        Json(p.core.journal.lock().unwrap().page(offset))
+                    },
+                ),
+            )
+            .route("/connect", post(connect))
+            .route(
+                "/quit",
+                post(|State(p): State<Arc<Panel>>| async move {
+                    p.core.shutdown.send_replace(true);
+                    StatusCode::NO_CONTENT
+                }),
+            );
     }
     Router::new()
         .nest(
@@ -293,6 +317,24 @@ fn router(panel: Panel) -> Router {
                 (
                     [(header::CONTENT_TYPE, "text/css; charset=utf-8")],
                     include_str!("../web/dashboard.css"),
+                )
+            }),
+        )
+        .route(
+            "/journal.js",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+                    include_str!("../web/journal.js"),
+                )
+            }),
+        )
+        .route(
+            "/journal.css",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/css; charset=utf-8")],
+                    include_str!("../web/journal.css"),
                 )
             }),
         )
@@ -452,6 +494,21 @@ mod tests {
             actor: Some(ActorFrame {
                 state: Some(ActorState {
                     locomotion: ActorLocomotionState::OnFoot as i32,
+                    uec_balance: 1234567,
+                    tracked_contract: Some(ActorContract {
+                        revision: 1,
+                        details: Some(ContractDetails {
+                            title: "Transporttest".into(),
+                            giver_name: "Covalex".into(),
+                            contract_id: "a".into(),
+                            current_objective: Some(ContractObjective {
+                                text: "Ziel <A> mit 3 Kisten".into(),
+                            }),
+                            objectives_completed: 1,
+                            objectives_total: 3,
+                            ends_at_unix_ms: Some(journal::now_ms() as i64 + 180000),
+                        }),
+                    }),
                     ..Default::default()
                 }),
                 vitals: Some(ActorVitals {
@@ -532,6 +589,27 @@ mod tests {
                     .await
                     .unwrap();
                 assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+            }
+            for auth in [false, true] {
+                let mut req = Request::builder().uri("/api/journal/0");
+                if auth {
+                    req = req.header("Authorization", "Bearer temporary");
+                }
+                let res = app
+                    .clone()
+                    .oneshot(req.body(Body::empty()).unwrap())
+                    .await
+                    .unwrap();
+                assert_eq!(
+                    res.status().as_u16(),
+                    if !local {
+                        404
+                    } else if auth {
+                        200
+                    } else {
+                        401
+                    }
+                );
             }
             for (path, expected) in [
                 ("/api/connect", if local { 204 } else { 404 }),

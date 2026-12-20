@@ -1,3 +1,4 @@
+use crate::journal::Mission;
 use sc_field_catalog::{Surface, field, format};
 use sc_telemetry_client::{self as sdk, ConnectionStatus, Passphrase, stream};
 use sc_telemetry_proto::v1::{GameState, TelemetryStreamResponse as Frame};
@@ -68,6 +69,14 @@ pub struct Screen {
     pub status: &'static str,
     pub epoch: u64,
     pub ready: bool,
+    #[serde(skip)]
+    pub pilot: Option<String>,
+    pub balance: Option<String>,
+    pub mission: Option<Mission>,
+    pub mission_pending: bool,
+    pub session: Option<u64>,
+    pub journal_len: usize,
+    pub journal_warning: bool,
     pub data: BTreeMap<&'static str, String>,
 }
 
@@ -209,16 +218,46 @@ impl Game {
             }
             screen.status = "live";
             screen.data = read(f);
-            if let Some(contract) = self.rx.contract.borrow().current().filter(|c| !c.pending())
-                && let Some(info) = &contract.details
+            if f.game
+                .as_ref()
+                .is_some_and(|g| g.state() == GameState::InGame)
+                && let Some(actor) = f.actor.as_ref().and_then(|a| a.state.as_ref())
             {
-                screen.data.insert(
-                    "mission",
-                    format!(
-                        "{} · {}/{}",
-                        info.title, info.objectives_completed, info.objectives_total
-                    ),
-                );
+                screen.pilot = Some(actor.player_name.clone());
+                if actor.uec_balance != 0 {
+                    screen.balance = Some(actor.uec_balance.to_string());
+                }
+                if let Some(raw) = actor.tracked_contract.as_ref() {
+                    screen.mission_pending = true;
+                    let tracked = self.rx.contract.borrow();
+                    if let Some(contract) = tracked
+                        .current()
+                        .filter(|c| !c.pending() && c.revision == raw.revision)
+                        && let Some(info) = &contract.details
+                    {
+                        screen.data.insert(
+                            "mission",
+                            format!(
+                                "{} · {}/{}",
+                                info.title, info.objectives_completed, info.objectives_total
+                            ),
+                        );
+                        screen.mission = Some(Mission {
+                            id: info.contract_id.clone(),
+                            title: info.title.clone(),
+                            giver: info.giver_name.clone(),
+                            objective: info
+                                .current_objective
+                                .as_ref()
+                                .map(|o| o.text.clone())
+                                .unwrap_or_default(),
+                            done: info.objectives_completed,
+                            total: info.objectives_total,
+                            end: info.ends_at_unix_ms,
+                        });
+                        screen.mission_pending = false;
+                    }
+                }
             }
             screen.ready = f
                 .game
@@ -435,6 +474,17 @@ fn demo(epoch: u64, t: f32) -> Screen {
         epoch,
         ready: false,
         data,
+        balance: Some("12458720".into()),
+        mission: Some(Mission {
+            id: "demo-freight".into(),
+            title: "Fracht für Area18".into(),
+            giver: "Covalex Shipping".into(),
+            objective: "Liefere die Fracht nach Area18 · 3 von 5 Containern entladen".into(),
+            done: 2,
+            total: 4,
+            end: None,
+        }),
+        ..Default::default()
     }
 }
 

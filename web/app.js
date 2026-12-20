@@ -5,6 +5,9 @@ function put(el, value) {
   if (el.textContent !== text) el.textContent = text;
 }
 const glyphs = {
+  book:'M5 3h14a1 1 0 0 1 1 1v16H6a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1ZM4 18q0-2 2-2h14M8 3v13M11 7h6m-6 4h4',
+  credit:'M3 7l9-5 9 5v10l-9 5-9-5ZM16 8h-6l-2 2v4l2 2h6m-7-4h5',
+  history:'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2',
   settings:'M3 6h10m4 0h4M3 12h3m4 0h11M3 18h10m4 0h4M17 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M10 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   link:'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
   full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
@@ -209,6 +212,7 @@ function render() {
   put($('message'),edit?'Ziehen zum Verschieben · Antippen zum Bearbeiten':message);
   put($('context'),page===4?(d.fps||'Anzug'):[d.crew_role,words[d.operator_mode]||d.operator_mode,d.fps].filter(Boolean).join('  /  '));
   updateDashboard();
+  journalUI.refresh();
 }
 async function incoming(frame) {
   lastFrame=Date.now();
@@ -341,8 +345,9 @@ if(window.bridgeOSDesktop) {
   window.bridgeOSContact=(phase,id,x,y)=>{
     const start=clearContact(id);
     if(!playing || phase==='cancel' || x<0 || y<0 || x>=1 || y>=1) return;
-    const btn=document.elementFromPoint(x*innerWidth,y*innerHeight)?.closest('button');
-    if(!btn || btn.disabled || !btn.matches('#keys button,#profiles button,#auto,#full,#up,#down')) return;
+    const btn=document.elementFromPoint(x*innerWidth,y*innerHeight)?.closest('button,.missionTile');
+    const targets=$('journal').open?'#journal button':'#keys button,#keys .missionTile,#profiles button,#auto,#full,#up,#down,#book,#wallet';
+    if(!btn || btn.disabled || !btn.matches(targets)) return;
     if(phase==='down') {
       btn.classList.add('touching');
       contacts.set(id,{btn,epoch:state.epoch,timer:setTimeout(()=>clearContact(id),4000)});
@@ -351,7 +356,6 @@ if(window.bridgeOSDesktop) {
       btn.click();
     }
   };
-  window.ipc.postMessage('ready');
 }
 $('full').onclick=async()=>{
   if(window.bridgeOSDesktop) {
@@ -364,6 +368,7 @@ $('full').onclick=async()=>{
   } catch {toast('Für Vollbild im Browser F11 verwenden.');}
 };
 function tick() {
+  journalUI.tick();
   put(document.querySelector('time'),new Date().toLocaleTimeString('de-DE'));
   if(!closed && Date.now()-lastFrame>6000) streamController?.abort();
 }

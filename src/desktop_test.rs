@@ -179,6 +179,20 @@ fn check_window(url: String) {
     };
     assert!(enter(hwnd, &web, target));
     until(&web, "document.body.classList.contains('playing')");
+    for (selector, condition) in [
+        ("#book", "document.querySelector('#journal').open"),
+        ("#closeBook", "!document.querySelector('#journal').open"),
+        ("#wallet", "document.querySelector('#journal').open"),
+        ("#closeBook", "!document.querySelector('#journal').open"),
+    ] {
+        let button = point(&web, hwnd, selector, true);
+        unsafe {
+            SendMessageW(hwnd, WM_POINTERDOWN, 6, button);
+            SendMessageW(hwnd, WM_POINTERUP, 6, button);
+            assert_ne!(GetForegroundWindow(), hwnd);
+        }
+        until(&web, condition);
+    }
     let key = point(&web, hwnd, "#keys button:nth-child(3)", true);
     let nav = point(&web, hwnd, "#profiles button:nth-child(2)", false);
     unsafe {

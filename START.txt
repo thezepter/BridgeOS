@@ -1,4 +1,4 @@
-BridgeOS 0.5  ·  Touchpanel für Star Citizen  ·  Windows x64
+BridgeOS 0.5.1  ·  Touchpanel für Star Citizen  ·  Windows x64
 
 Vor dem Start eine ältere BridgeOS-Version schließen. Star Citizen kann laufen.
 Beim ersten Start übernimmt BridgeOS die bisherigen Belegungen und die
@@ -48,6 +48,21 @@ Spielaktionen gesperrt. Die Schiffszeichnung ist ein allgemeines Schema.
 Zum Trennen oben Verbindung öffnen. Zum Beenden das BridgeOS-Fenster schließen
 oder im Konsolenfenster Strg+C drücken.
 
+AUFTRÄGE UND FINANZEN
+
+Tippe oben auf Aufträge. Aktuell zeigt das im Spiel verfolgte Ziel, die
+sichtbaren Fortschritte und gegebenenfalls die Restzeit. Verlauf zeigt
+die auf diesem PC beobachteten Aufträge. Ein Tipp öffnet die früheren
+Zieltexte. Das Spiel liefert keine vollständige Liste aller Aufträge.
+Über den Stift, + Anzeige und Aktiver Auftrag lässt sich ein Panel
+ergänzen. Das Fenster kann auch im Spielmodus mit × geschlossen werden.
+
+Tippe auf den goldenen aUEC-Betrag für die Finanzen. Sitzung zeigt die
+beobachteten Änderungen und nach einer Minute die Nettobilanz pro Stunde.
+Archiv zeigt alle gespeicherten Sitzungen. Bei Verbindungswechseln beginnt
+der Vergleich neu. Der Zahlungsgrund ist unbekannt. Die Optionen blenden
+den Betrag und das Finanzfenster aus. Die Aufzeichnung läuft weiter.
+
 FEHLERSUCHE
 
 Wenn nach einem Tipp im Spiel ein Mauszeiger erscheint, in BridgeOS den
@@ -69,14 +84,19 @@ DATEN UND GRENZEN
 
 BridgeOS läuft standardmäßig nur auf diesem PC. Es verarbeitet Telemetrie
 für die Anzeigen und sendet manuelle Aktionen an 127.0.0.1 auf Port 2942.
-Der Host schreibt weder Passphrase noch Messwerte in eine Datei. Trennen
-oder Beenden verwirft die Verbindung. Keine Zugangsdaten im Browser speichern.
+Die Passphrase bleibt im Arbeitsspeicher. Die Datei
+%LOCALAPPDATA%\BridgeOS\journal.jsonl enthält die beobachteten Aufträge,
+Zieltexte, Kontostände und Änderungen mit Zeitstempeln im Klartext.
+Die Demo schreibt keine Einträge. Zum Sichern oder Zurücksetzen BridgeOS
+schließen und die Datei kopieren oder umbenennen. Die Datei privat halten.
+Trennen oder Beenden verwirft die Verbindung.
 Layout, Design, Tastenbelegung und Auto-Einstellung bleiben im lokalen WebView2-Profil
 unter %LOCALAPPDATA%\BridgeOS\WebView2. Alte Browserbelegungen
 werden nicht automatisch übernommen.
 Der Sitzungslink gilt bis zum Beenden des Programms. Bei optional aktiviertem
-Tablet-Zugriff kann das eigene gekoppelte Gerät Telemetrie sehen und Aktionen
-auslösen. Verwende diese Option ausschließlich in einem privaten Netz.
+Tablet-Zugriff kann das eigene gekoppelte Gerät Live-Daten einschließlich
+Kontostand und Auftrag sehen und Aktionen auslösen. Der gespeicherte
+Verlauf ist nur am PC abrufbar. Verwende diese Option ausschließlich in einem privaten Netz.
 
 Kostenloses, unabhängiges Projekt. Kein offizieller Support durch
 RSI, Cloud Imperium Games oder GameGlass. Kein Import von GameGlass-Shards.

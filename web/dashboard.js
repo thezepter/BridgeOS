@@ -23,7 +23,7 @@ const sets=[
 const toggles=['v_toggle_landing_system','v_vtol_toggle','v_lights','v_power_toggle_thrusters'];
 const isKey=item=>item.kind==='key';
 const isGroup=id=>sets.some(set=>Object.hasOwn(set,id));
-const panels=n=>({...sets[Number(n===4)],...(n===4?suitFields:shipFields),location:'Standort',location_system:'System',fps:'Bildrate'});
+const panels=n=>({...sets[Number(n===4)],...(n===4?suitFields:shipFields),location:'Standort',location_system:'System',fps:'Bildrate',mission:'Aktiver Auftrag'});
 const nameOf=(id,key)=>key?(presets.get(id)?.[0]||id.replace(/^v_/,'').replaceAll('_',' ')).slice(0,22):panels(page)[id];
 function defaults(n,migrate=false) {
   const keys=pages[n][2].map(([label,,target],i)=>{
@@ -57,7 +57,7 @@ const options=readLocal(settingsKey);
 const prefs={
   theme:options.theme==='blue'?'blue':'sim',
   density:['compact','large'].includes(options.density)?options.density:'normal',
-  brightness:Math.min(120,Math.max(45,Number(options.brightness)||100)),blink:options.blink!==false,
+  brightness:Math.min(120,Math.max(45,Number(options.brightness)||100)),blink:options.blink!==false,showBalance:options.showBalance!==false,
 };
 const sim=()=>prefs.theme==='sim';
 const items=()=>layouts[page];
@@ -77,7 +77,7 @@ function shape(t) {
     return {w:cols<6?cols:t.size==='wide'?Math.min(cols,6):center?4:3,
       h:t.size==='tall'?4:t.size==='short'?2:sim() && cols===10?3:2};
   }
-  return {w:Math.min(cols,t.size==='wide'?4:2),h:t.size==='tall'?2:1};
+  return {w:Math.min(cols,!isKey(t)&&t.target==='mission'?({wide:6,small:2}[t.size]||4):t.size==='wide'?4:2),h:t.size==='tall'?2:1};
 }
 // Retain unaffected positions. Equal shapes can trade places, while mixed
 // sizes are packed into the first vacancies around the dragged rectangle.
@@ -171,6 +171,7 @@ function indicator(el,glyph,text) {
 function makePanel(el,t) {
   const id=t.target;
   const panel=div(el,'screen');
+  if(id==='mission') return journalUI.panel(el,panel,t.label);
   if(['craft','suit'].includes(id)) {
     const suit=id==='suit';
     panel.classList.add('craft');
@@ -374,7 +375,7 @@ function choose(n) {
     const el=make(isKey(item)?'button':'article',grid);
     el.className='tile';
     el.dataset.uid=item.uid;
-    if(edit) {
+    if(edit || (!isKey(item)&&item.target==='mission')) {
       el.tabIndex=0;
       if(!isKey(item)) {
         el.setAttribute('role','button');
@@ -383,7 +384,7 @@ function choose(n) {
     }
     const update=isKey(item)?makeKey(el,item):makePanel(el,item);
     nodes.set(item.uid,{el,update,item});
-    el.onclick=()=>edit?openEditor(item):activate(item,el);
+    el.onclick=()=>edit?openEditor(item):el.classList.contains('missionTile')?journalUI.open('current'):activate(item,el);
   }
   updateDashboard();
   arrange();
@@ -433,7 +434,7 @@ function formats(size) {
   const key=isKey(selected), id=$('actionList').value;
   const list=$('size');
   list.replaceChildren();
-  const formats=!key&&isGroup(id)?{auto:'Automatisch',short:'Flach',wide:'Breit',tall:'Hoch'}:
+  const formats=!key&&id==='mission'?{auto:'Automatisch',small:'Schmal',tall:'Doppelte Höhe',wide:'Breit'}:!key&&isGroup(id)?{auto:'Automatisch',short:'Flach',wide:'Breit',tall:'Hoch'}:
     {auto:'Automatisch',wide:'Breit',tall:'Doppelte Höhe'};
   if(key && fitsLever(id)) {
     formats.button='Drucktaste';
@@ -581,13 +582,14 @@ function appearance() {
 }
 for(const id of Object.keys(prefs)) {
   const input=$(id);
-  if(id==='blink') input.checked=prefs[id];
+  if(input.type==='checkbox') input.checked=prefs[id];
   else input.value=prefs[id];
   input.oninput=()=>{
-    prefs[id]=id==='brightness'?input.valueAsNumber:id==='blink'?input.checked:input.value;
+    prefs[id]=id==='brightness'?input.valueAsNumber:input.type==='checkbox'?input.checked:input.value;
     persist(settingsKey,prefs);
     appearance();
     if(id==='theme'||id==='density') choose(page);
+    if(id==='showBalance') journalUI.refresh();
   };
 }
 $('options').onclick=()=>$('settings').showModal();
@@ -600,3 +602,4 @@ render();
 tick();
 setInterval(tick,1000);
 receive();
+if(window.bridgeOSDesktop) window.ipc.postMessage('ready');

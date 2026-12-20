@@ -1,0 +1,122 @@
+/* A single overlay for both skins. The game-mode host forwards button taps. */
+#book,#wallet{font-size:var(--small);white-space:nowrap;position:relative;padding:0 .9em;gap:.55em;background:#0e1c2a;border:1px solid #37536a;color:#c5def0}
+#book.tracked .glyph{color:var(--blue);filter:drop-shadow(0 0 4px #50d7ff70)}
+#book.tracked:after{content:"";position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:50%;background:#79edc0}
+#journal,#wallet{--gold:#ffcf80;--mint:#83ecc0;--coral:#ff977e}
+#wallet{font-family:var(--mono);letter-spacing:.025em;background:#0c1824;color:var(--gold);gap:.45em;margin-right:.65vw}
+#wallet b{font-size:1.13em;text-shadow:0 0 .65em #ffa44344}
+#wallet span{font-size:.83em}
+#change{position:absolute;z-index:5;right:0;top:calc(100% + 6px);padding:.5em .9em;box-shadow:0 3px 14px #000b;border:1px solid currentColor;border-radius:5px;background:#0c1620;font-style:normal;pointer-events:none}
+.sim #book{color:#d8e6f4;border-color:#0a1119;background:linear-gradient(#344657,#1d2936);box-shadow:inset 0 1px #ffffff38,0 2px 1px #080f15,0 3px #ffffff21}
+.sim #wallet{border:2px solid #09111b;box-shadow:0 1px #ffffff4a,inset 0 2px 6px #000b}
+#journal{width:min(94vw,850px);height:min(92dvh,610px);padding:clamp(12px,2.4vw,25px);background:#101f2e;border-color:#43617b;border-radius:14px;box-shadow:0 12px 64px #010811cc}
+#journal[open]{display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);gap:14px}
+#journal::backdrop{background:#020a13c7;backdrop-filter:blur(4px)}
+.sim #journal{background:linear-gradient(148deg,#35495e,#172431 65%,#263849);border:1px solid #71869b;box-shadow:inset 0 1px 2px #b4cada4d,0 0 0 3px #060e15,0 16px 70px #000b}
+.bookHead,.bookFoot,#bookTabs,.contractTitle,.contractStats,.financeHead,.period,.totals,.missionHead{display:flex;align-items:center;gap:12px}
+.bookHead>svg{width:30px;height:30px;color:var(--blue)}
+.bookHead h2{flex:1}
+#bookState{font:600 14px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--gold)}
+[data-status=live] #bookState{color:var(--mint)}
+#journal button{background:#112132;border-color:#435c71}
+#bookTabs button{flex:1;min-height:48px}
+.sim #journal button{background:linear-gradient(#394d62,#1d2b38);border-color:#0e1a25;box-shadow:inset 0 1px #ffffff26,0 2px #0008}
+#journal button[aria-pressed=true]{color:#98e6ff;border-color:#55caf6;background:linear-gradient(#0d2737,#15425a);box-shadow:inset 0 3px 8px #0008,0 0 9px #57c7ff30}
+#bookBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:clamp(15px,2.4vw,28px);border:2px solid #07101a;border-radius:8px;background:radial-gradient(ellipse at 75% -40%,#14364a77,transparent 70%),#091521;box-shadow:inset 0 4px 12px #020711aa,0 1px #ffffff2e;overflow-wrap:anywhere;outline-offset:-3px}
+#journal .eyebrow,.bookLabels,.missionHead{font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#92cfe7}
+#journal h3{margin:6px 0 0;font:650 clamp(20px,3vw,32px)/1.18 var(--ui)}
+.contractCard{display:grid;gap:20px;align-content:space-between;min-height:100%}
+.contractTitle{gap:20px}
+.emblem{border:1px solid #3e8fa7;background:radial-gradient(#15516c,#102535);box-shadow:inset 0 0 0 5px #0e2331;border-radius:50%;width:68px;height:68px;display:grid;place-items:center;flex:none;color:#80deff;font-size:28px}
+.objective{background:linear-gradient(110deg,#13374a,#0c202f);border:1px solid #285168;border-left:4px solid var(--blue);border-radius:5px;padding:clamp(14px,2vw,24px)}
+.objective strong{display:block;font:550 clamp(18px,2vw,24px)/1.4 var(--ui);margin-top:9px;color:#e3f6ff}
+.contractStats{align-items:flex-start;gap:8%}
+.progressBlock{flex:1}
+.deadline{width:35%;border-left:1px solid #304658;padding-left:6%}
+.deadline b{font:600 clamp(17px,2.3vw,28px) var(--mono);color:var(--gold)}
+.contractStats b{display:block;margin-top:8px;font-size:clamp(16px,2vw,22px)}
+.missionBar{height:8px;border-radius:1px;margin-top:10px;background:linear-gradient(to right,#64d8ff var(--progress),#253b4c var(--progress));mask:repeating-linear-gradient(to right,black 0 calc(4% - 2px),transparent calc(4% - 2px) 4%)}
+.urgent{color:#ff9657!important;text-shadow:0 0 8px #ff8e4266}
+.bookFoot{min-height:44px}
+#bookNote{flex:1;font-size:14px;color:#c0d0e0}
+#journal button:disabled{opacity:.5}
+.bookEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:80%;gap:8px}
+.bookEmpty .glyph{color:var(--blue);width:38px;height:38px}
+#journal .bookEmpty h3{font-size:23px}
+#journal p{margin:0}
+#journal .visit,.stepLine{margin-top:12px;padding:14px 18px;gap:16px;text-align:left;width:100%;border-radius:6px;background:#112536;border:1px solid #28485e}
+.visitText{flex:1;min-width:0}
+.visitText strong,.stepLine strong{display:block;font-size:19px;margin:6px 0}
+.visitText span{font-size:14px;color:#b1c6d6;font-weight:400}
+.visit b{white-space:nowrap;color:var(--blue)}
+.moreEntries{width:100%;margin-top:14px}
+.financeHead{justify-content:space-between;flex-wrap:wrap}
+.walletTotal strong{display:block;font:600 clamp(20px,2.6vw,32px) var(--mono);color:var(--gold);margin-top:6px}
+.totals{margin:22px 0;align-items:stretch}
+.stat{background:#122435;border-radius:5px;padding:14px 12px;flex:1;min-width:0}
+#journal .stat .eyebrow{font-size:12px;letter-spacing:.04em}
+.stat strong{display:block;margin-top:8px;font:600 clamp(15px,1.56vw,21px) var(--mono)}
+#journal .gain,#wallet.gain{color:var(--mint)}
+#journal .loss,#wallet.loss{color:var(--coral)}
+.booking{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;padding:12px 0;border-bottom:1px solid #274050;text-align:right;font-family:var(--mono)}
+.booking :first-child{text-align:left;color:#b5c8db}
+.missionTile{cursor:pointer;touch-action:manipulation}
+.missionScreen{display:flex;flex-direction:column;justify-content:center;padding:0 5%;gap:min(7cqh,8px)}
+.missionHead{justify-content:space-between;font-size:clamp(10px,min(13cqh,4cqw),16px);letter-spacing:.035em}
+.missionHead span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.miniTimer{color:var(--orange);flex:none}
+.missionScreen strong{font-size:clamp(11px,min(17cqh,5.4cqw),24px);line-height:1.17;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.missionScreen .missionBar{margin:0;height:min(6cqh,7px)}
+@container (height > 152px) {
+ .missionScreen strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:normal}
+}
+@media(max-width:1250px){
+ .sim #alerts{margin-left:0;gap:4px}
+ .warning{min-width:0}
+ #book,#wallet{padding-inline:8px}
+}
+@media(max-width:1100px){
+ .game,#book span,#link span{display:none}
+ #wallet{font-size:12px;padding-inline:6px}
+ #wallet .glyph{display:none}
+ .sim #alerts .warning[data-level=""]{display:none}
+}
+@media(max-width:940px){
+ #wallet{margin:0}
+ .sim #alerts{max-width:95px;flex-wrap:wrap;font-size:10px;justify-content:center}
+ .sim .warning{min-height:1.9em;font-size:8px}
+ .booking{font-size:14px}
+}
+@media(max-width:680px){
+ main{grid-template-rows:101px auto minmax(0,1fr) 101px 32px}
+ header{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:4px}
+ header .spacer,.sim #alerts{display:none}
+ #link,#options,#full{grid-row:1}
+ #link{grid-column:3}#options{grid-column:4}#full{grid-column:5}
+ #wallet{grid-column:2/4;grid-row:2}
+ #book{grid-column:1;grid-row:2}
+ #book span{display:block}
+ #status{grid-column:4/6;grid-row:2;justify-self:end}
+ #journal[open]{gap:8px}
+ #bookTabs,.bookHead,.bookFoot,.period{gap:5px}
+ #journal button{padding-inline:6px;font-size:14px}
+ #journal .close{font-size:24px}
+ #journal .eyebrow,.booking,.bookLabels,#bookNote{font-size:11px;letter-spacing:0}
+ #journal h2{font-size:20px}
+ #bookTabs svg,.emblem{display:none}
+ .contractStats,.totals{gap:9px}
+ .deadline{width:39%;padding-left:4%}
+ .contractCard{gap:14px}
+ .totals{display:grid;grid-template-columns:1fr 1fr;margin:12px 0}
+ .stat{padding:9px}
+ .visitText strong{font-size:16px}
+}
+@media(max-height:560px){
+ #journal[open]{gap:7px;padding:10px}
+ #bookBody{padding:12px}
+ .contractCard{gap:12px}
+ .contractTitle .emblem{width:44px;height:44px;font-size:22px}
+ #journal h3{font-size:20px}
+ .objective{padding:12px}
+ .bookFoot{min-height:30px}
+}

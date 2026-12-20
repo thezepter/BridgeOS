@@ -1,5 +1,12 @@
 # Versionsverlauf
 
+## 0.5.1
+
+- Neben dem Verbindungsstatus steht der aUEC-Kontostand. Antippen öffnet die Finanzen mit Sitzungsbilanz und Archiv. Die Anzeige lässt sich ausblenden.
+- Das aufklappbare Auftragsbuch zeigt den verfolgten Auftrag, das aktuelle Ziel, den Fortschritt und die Restzeit. Eine optionale Anzeige für das Dashboard steht in jedem Profil zur Verfügung.
+- Aufträge, beobachtete Zieländerungen und Kontobewegungen bleiben lokal im Windows-Profil erhalten. Die Demo schreibt keine Einträge. Unterbrechungen setzen den Kontovergleich zurück.
+- Tests prüfen das Archiv nach Neustart, beschädigte Einträge, Kontowechsel sowie die Bedienung im geschützten Spielmodus.
+
 ## 0.5.0
 
 - Im Editor lassen sich Tasten, Instrumente und einzelne Messwerte per Touch oder Maus in einem gemeinsamen Raster verschieben, ergänzen, anpassen und entfernen. Anordnen, Rückgängig und Zurücksetzen gelten je Profil.

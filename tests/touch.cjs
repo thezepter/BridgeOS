@@ -10,7 +10,8 @@ fs.mkdirSync(out,{recursive:true});
 const errors=[];
 async function run(){
  const exe=process.argv[2]||'target/release/bridgeos.exe';
- const child=spawn(exe,['--no-open','--port','0'],{windowsHide:true});
+ const local=fs.mkdtempSync(require('node:path').resolve(out,'demo-'));
+ const child=spawn(exe,['--no-open','--port','0'],{windowsHide:true,env:{...process.env,LOCALAPPDATA:local}});
  let browser;
  try {
   let link;
@@ -46,9 +47,41 @@ async function run(){
    if(width>=800) assert.ok(footer.y+footer.height<=height+1);
    if(width>=800) assert.ok(await page.locator('#down').isHidden(),'Default layout should fit '+width);
    await noOverlap();
+   await page.locator('#book').tap();
+   await page.locator('#journal[open]').waitFor();
+   assert.match(await page.locator('#bookBody').innerText(),/Area18/);
+   assert.match(await page.locator('#timeLeft').innerText(),/^00:4[01-2]:/);
+   assert.ok(await page.locator('#bookBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   if(width===1280||width===390) await page.waitForTimeout(225);
+   if(width===1280||width===390) await page.screenshot({path:out+'/mission-'+width+'.png'});
+   await page.locator('[data-tab="finance"]').tap();
+   await page.getByText('+358.500',{exact:true}).waitFor();
+   assert.ok(await page.locator('#bookBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+   if(width===1280||width===390) await page.waitForTimeout(225);
+   if(width===1280||width===390) await page.screenshot({path:out+'/finance-'+width+'.png'});
+   await page.locator('#closeBook').tap();
    console.log(width,height,'Dashboard OK');
   }
   await page.setViewportSize({width:1280,height:720});
+  assert.equal(await page.locator('#balance').textContent(),'12.458.720');
+  await page.locator('#wallet').tap();
+  await page.getByText('Archiv',{exact:true}).tap();
+  await page.getByText('Keine Kontobewegungen').waitFor();
+  await page.locator('[data-tab="past"]').tap();
+  await page.getByText('Noch keine Aufträge erfasst').waitFor();
+  await page.locator('#closeBook').tap();
+  await tap('Optionen');
+  await page.locator('#showBalance').uncheck();
+  await page.locator('#apply').tap();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await status('Demo');
+  assert.ok(await page.locator('#wallet').isHidden());
+  await page.locator('#book').tap();
+  assert.ok(await page.locator('[data-tab="finance"]').isHidden());
+  await page.locator('#closeBook').tap();
+  await tap('Optionen');
+  await page.locator('#showBalance').check();
+  await page.locator('#apply').tap();
   await tap('Vollbild');
   await page.locator('html:fullscreen').waitFor();
   await tap('Vollbild');
@@ -85,7 +118,16 @@ async function run(){
   await tap('Tasten bearbeiten');
   await page.locator('#addPanel').tap();
   assert.equal(await page.locator('#actionList option[value="shields"]').count(),0);
-  await page.locator('#editor .close').tap();
+  await page.locator('#actionList').selectOption('mission');
+  await page.locator('#size').selectOption('wide');
+  await tap('Speichern');
+  await page.locator('#done').tap();
+  await page.locator('.missionTile').tap();
+  await page.locator('#journal[open] .objective').waitFor();
+  await page.locator('#closeBook').tap();
+  await tap('Tasten bearbeiten');
+  await page.locator('.missionTile').tap();
+  await tap('Entfernen');
   await tap('Flug');
   const cdp=await page.context().newCDPSession(page);
   const event=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
@@ -240,7 +282,50 @@ async function run(){
   if(child.exitCode===null)await once(child,'exit');
   assert.equal(child.exitCode,0);
   assert.deepEqual(errors,[]);
-  console.log('Touch QA passed');
+  assert.ok(!fs.existsSync(require('node:path').join(local,'BridgeOS','journal.jsonl')));
+  // Open the packaged host on an isolated previously populated journal.
+  // This is a separate process, a new port and a fresh browser origin.
+  const path=require('node:path');
+  const dir=path.join(local,'BridgeOS');
+  fs.mkdirSync(dir,{recursive:true});
+  const archive=path.join(dir,'journal.jsonl');
+  const saved=Array.from({length:270},(_,i)=>({at:100000+i*1000,session:100000,
+    balance:String(1000+i),delta:i?'1':null}));
+  for(const [i,objective] of [[1,'Abholen'],[2,'Ausliefern']]){
+    saved[i].visit=101000;
+    saved[i].mission={id:'a',title:'Testauftrag',giver:'Test',objective,done:i-1,total:2,end:null};
+  }
+  const bytes=saved.map(e=>JSON.stringify(e)).join('\n')+'\n';
+  fs.writeFileSync(archive,bytes);
+  const reopened=spawn(exe,['--no-open','--port','0'],{windowsHide:true,env:{...process.env,LOCALAPPDATA:local}});
+  try{
+    let newLink;
+    for await(const line of createInterface({input:reopened.stdout})){
+      if(line.startsWith('http://127.0.0.1:')){newLink=line;break;}
+    }
+    assert.ok(newLink);
+    await page.goto(newLink,{waitUntil:'domcontentloaded'});
+    await status('Demo');
+    await page.locator('#wallet').tap();
+    await page.getByText('Archiv',{exact:true}).tap();
+    await page.getByText('1.269 aUEC',{exact:true}).waitFor();
+    assert.equal(await page.locator('#bookState').innerText(),'LOKAL');
+    assert.equal(await page.locator('.stat').nth(2).locator('strong').innerText(),'+269');
+    await page.locator('#bookDown').tap();
+    assert.ok(await page.locator('#bookBody').evaluate(el=>el.scrollTop>0));
+    await page.locator('[data-tab="past"]').tap();
+    await page.locator('.visit').tap();
+    assert.equal(await page.locator('.stepLine').count(),2);
+    await page.getByText('Abholen',{exact:true}).waitFor();
+    await page.locator('#closeBook').tap();
+    await tap('Verbinden');
+    page.once('dialog',d=>d.accept());
+    await tap('BridgeOS beenden');
+    if(reopened.exitCode===null) await once(reopened,'exit');
+    assert.equal(fs.readFileSync(archive,'utf8'),bytes);
+    assert.deepEqual(errors,[]);
+  } finally {if(reopened.exitCode===null) reopened.kill();}
+  console.log('Touch QA and on-disk journal passed');
  } finally {
   if(child.exitCode===null)child.kill();
   if(browser) await browser.close();

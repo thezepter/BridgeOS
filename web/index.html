@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/panel.css">
   <link rel="stylesheet" href="/dashboard.css">
   <script defer src="/app.js"></script>
+  <link rel="stylesheet" href="/journal.css">
+  <script defer src="/journal.js"></script>
   <script defer src="/dashboard.js"></script>
 </head>
 <body>
@@ -17,6 +19,8 @@
   <div class="brand"><img src="/bridgeos.svg" alt=""><span>Bridge<b>OS</b></span></div>
   <span class="game">STAR CITIZEN</span><div id="alerts" aria-label="Warnleuchten"></div>
   <div class="spacer"></div>
+  <button id="book" aria-label="Auftragsbuch" title="Auftragsbuch"><i data-icon="book"></i><span>Aufträge</span></button>
+  <button id="wallet" aria-label="Finanzen" title="Finanzen"><i data-icon="credit"></i><b id="balance">—</b><span>aUEC</span><em id="change" hidden></em></button>
   <span class="lamp" id="status" role="status">START</span>
   <button id="link" class="outline" aria-label="Verbinden"><i data-icon="link"></i><span>Verbinden</span></button>
   <button id="options" title="Optionen" aria-label="Optionen"><i data-icon="settings"></i></button>
@@ -67,6 +71,7 @@
  <label>Elementgröße<select id="density"><option value="compact">Kompakt</option><option value="normal">Normal</option><option value="large">Groß</option></select></label>
  <label>Helligkeit <output id="brightnessValue"></output><input type="range" min="45" max="120" id="brightness"></label>
  <label class="check"><input type="checkbox" id="blink">Warnleuchten sanft pulsieren lassen</label>
+ <label class="check"><input type="checkbox" id="showBalance">Kontostand und Finanzanzeige einblenden</label>
  <small>Belegungen gelten für beide Designs. Positionen werden je Profil, Design und Raster auf diesem Gerät gespeichert.</small>
  <button class="primary" id="apply">Fertig</button>
 </dialog>
@@ -80,6 +85,20 @@
   <small>Die Belegung bleibt in diesem Browser gespeichert. Im Live-Betrieb stehen die vom Spiel gemeldeten Aktionen zur Auswahl.</small>
   <div class="row"><button id="reset" type="button">Standard</button><button id="remove" type="button">Entfernen</button><button class="primary">Speichern</button></div>
  </form>
+</dialog>
+<dialog id="journal" aria-labelledby="bookTitle">
+ <div class="bookHead"><i data-icon="book"></i><h2 id="bookTitle">Auftragsbuch</h2><strong id="bookState"></strong><button class="close" id="closeBook" aria-label="Auftragsbuch schließen">×</button></div>
+ <div id="bookTabs">
+  <button data-tab="current"><i data-icon="target"></i>Aktuell</button>
+  <button data-tab="past"><i data-icon="history"></i>Verlauf</button>
+  <button data-tab="finance"><i data-icon="credit"></i>Finanzen</button>
+ </div>
+ <div id="bookBody" tabindex="0"></div>
+ <div class="bookFoot">
+  <button id="backList" hidden>‹ Zurück</button><span id="bookNote"></span>
+  <button id="bookUp" aria-label="Im Auftragsbuch nach oben" hidden>▲</button>
+  <button id="bookDown" aria-label="Im Auftragsbuch nach unten" hidden>▼</button>
+ </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>
