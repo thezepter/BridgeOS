@@ -350,8 +350,9 @@ function makeKey(el,t) {
     const known=on || ['OFF','RETRACTED','UNLOCKED','CLOSED'].includes(value);
     el.classList.toggle('on',on);
     el.classList.toggle('unknown',!known);
-    if(!known) el.removeAttribute('aria-pressed');
-    else if(el.getAttribute('aria-pressed')!==String(on)) el.setAttribute('aria-pressed',String(on));
+    const pressed=value==='MIXED'?'mixed':known?String(on):null;
+    if(pressed===null) el.removeAttribute('aria-pressed');
+    else if(el.getAttribute('aria-pressed')!==pressed) el.setAttribute('aria-pressed',pressed);
     const fallback=el.disabled?'Gesperrt':field||mode?'—':t.hold?t.hold+' ms':'Auslösen';
     put(status,words[value]||value||fallback);
   };
@@ -368,6 +369,15 @@ async function activate(t,btn) {
     } else if(field && state.data[field]) {
       const [off,on]=latchStates[field]||['OFF','ON'];
       demoValues[field]=(demoValues[field]||state.data[field])===on?off:on;
+      if(field.startsWith('pwr_')){
+        const groups=Object.keys(state.data).filter(k=>k.startsWith('pwr_') && k!=='pwr_all');
+        if(field==='pwr_all') {
+          for(const k of groups) demoValues[k]=demoValues.pwr_all;
+        } else {
+          const same=groups.every(k=>(demoValues[k]||state.data[k])===demoValues[field]);
+          demoValues.pwr_all=same?demoValues[field]:'MIXED';
+        }
+      }
       updateDashboard();
     }
     btn.classList.add('flash');

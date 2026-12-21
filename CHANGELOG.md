@@ -1,5 +1,9 @@
 # Versionsverlauf
 
+## Noch nicht veröffentlicht
+
+- **Hauptstrom** zeigt bei teilweise eingeschalteten Stromgruppen **Gemischt**. Bisher genügte eine ausgeschaltete Gruppe für die Anzeige **Aus**. Die Korrektur betrifft die Taste, die Einzelanzeige und die Demo. Der Spielbefehl bleibt unverändert.
+
 ## 0.5.2
 
 - **Automatisch** und **Manuell** ersetzen die bisherigen Größenformate. Die blaue Ecke unten rechts ändert die Größe von Tasten, Schaltern und Anzeigen in Rasterstufen. Der Dialog erlaubt auch die direkte Eingabe von Spalten und Zeilen.

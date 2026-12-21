@@ -183,7 +183,7 @@ const words={
   DEPLOYING:'Fährt aus',LOCKED:'Verriegelt',UNLOCKED:'Entriegelt',OPENED:'Offen',CLOSED:'Zu',
   NAVIGATION:'NAV',IDLE:'Bereit',FLIGHT:'Flug',SEATED:'Sitz',ON_FOOT:'Zu Fuß',SCANNING:'Scan',
   MINING:'Bergbau',SALVAGE:'Bergung',INACTIVE:'Inaktiv',COMBAT:'Kampf',QUANTUM_NAVIGATION:'Quantum',
-  'N/I':'Nicht verbaut',
+  'N/I':'Nicht verbaut',MIXED:'Gemischt',
 };
 $('auto').setAttribute('aria-pressed',String(follow));
 $('auto').onclick=()=>{

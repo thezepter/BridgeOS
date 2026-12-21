@@ -106,8 +106,18 @@ async function run(){
   await page.waitForTimeout(260);
   await page.screenshot({path:out+'/systems.png'});
   assert.equal(await cell('k0').getAttribute('aria-pressed'),'true');
+  await cell('k2').tap();
+  assert.equal(await cell('k0').getAttribute('aria-pressed'),'mixed');
+  assert.equal(await cell('k0').locator('.legend span').textContent(),'Gemischt');
+  assert.equal(await cell('k1').getAttribute('aria-pressed'),'true');
+  await cell('k2').tap();
+  assert.equal(await cell('k0').getAttribute('aria-pressed'),'true');
   await cell('k0').tap();
   assert.equal(await cell('k0').getAttribute('aria-pressed'),'false');
+  assert.equal(await cell('k1').getAttribute('aria-pressed'),'false');
+  assert.equal(await cell('k2').getAttribute('aria-pressed'),'false');
+  await cell('k0').tap();
+  assert.equal(await cell('k2').getAttribute('aria-pressed'),'true');
   await tap('Anzug');
   await page.waitForTimeout(280);
   await page.screenshot({path:out+'/suit.png'});

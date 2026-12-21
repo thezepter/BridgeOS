@@ -109,6 +109,18 @@ fn reading(frame: &Frame, id: &str) -> Option<(&'static str, String)> {
 
 fn read(frame: &Frame) -> BTreeMap<&'static str, String> {
     let mut data: BTreeMap<_, _> = FIELDS.iter().filter_map(|id| reading(frame, id)).collect();
+    // CIG's pwr_all is true only when all nine groups are on. For the
+    // dashboard, reserve OFF for the all-false state of VehiclePowerState.
+    if data.get("pwr_all").is_some_and(|s| s == "OFF")
+        && let Some(power) = frame
+            .vehicle
+            .as_ref()
+            .and_then(|v| v.state.as_ref())
+            .and_then(|s| s.power.as_ref())
+        && *power != sc_telemetry_proto::v1::VehiclePowerState::default()
+    {
+        data.insert("pwr_all", "MIXED".into());
+    }
     // Vitals gauges may report non-100 maxima. Normalize only with a real denominator.
     if let Some(vitals) = frame.actor.as_ref().and_then(|a| a.vitals.as_ref()) {
         for (id, gauge) in [("health", vitals.health), ("thirst", vitals.thirst)] {
@@ -480,9 +492,15 @@ fn demo(epoch: u64, t: f32) -> Screen {
         ("ifcs_stability", "ON"),
         ("ifcs_prox_assist", "OFF"),
         ("pwr_all", "ON"),
+        ("pwr_plants", "ON"),
         ("pwr_engines", "ON"),
-        ("pwr_weapons", "OFF"),
+        ("pwr_weapons", "ON"),
+        ("pwr_coolers", "ON"),
+        ("pwr_life_support", "ON"),
+        ("pwr_gravity_gen", "ON"),
+        ("pwr_sensors", "ON"),
         ("pwr_shields", "ON"),
+        ("pwr_shield_emitters", "ON"),
         ("light_amp", "OFF"),
         ("wpn_gimbal", "OFF"),
         ("wpn_stagger", "OFF"),
@@ -553,6 +571,47 @@ mod tests {
         assert!(!empty.contains_key("speed"));
         let mut hub = Hub::new();
         assert!(hub.authorize(1, "v_lights", 0).is_err());
+    }
+
+    #[test]
+    fn power_summary_distinguishes_mixed_from_off() {
+        let mut frame = flight();
+        assert!(!read(&frame).contains_key("pwr_all"));
+        let mut set_power = |power| {
+            frame
+                .vehicle
+                .as_mut()
+                .unwrap()
+                .state
+                .as_mut()
+                .unwrap()
+                .power = Some(power);
+            read(&frame)
+        };
+        assert_eq!(set_power(VehiclePowerState::default())["pwr_all"], "OFF");
+        let mut power = VehiclePowerState {
+            powerplants: true,
+            engines: true,
+            weapons: true,
+            coolers: true,
+            life_support: true,
+            gravity_generators: false,
+            sensors: true,
+            shield_generators: true,
+            shield_emitters: true,
+        };
+        let mixed = set_power(power);
+        assert_eq!(mixed["pwr_all"], "MIXED");
+        assert_eq!(mixed["pwr_engines"], "ON");
+        power.gravity_generators = true;
+        assert_eq!(set_power(power)["pwr_all"], "ON");
+        assert_eq!(
+            set_power(VehiclePowerState {
+                weapons: true,
+                ..Default::default()
+            })["pwr_all"],
+            "MIXED"
+        );
     }
 
     #[test]

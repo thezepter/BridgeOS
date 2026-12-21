@@ -98,6 +98,8 @@ Mit **Fertig** verlässt du den Editor. Änderungen werden sofort lokal gespeich
 
 Im Live-Betrieb zeigen Schalter den vom Spiel gemeldeten Zustand. Eine bestätigte Anfrage allein schaltet keine Dauerleuchte ein. Einmalige Aktionen ohne Status haben nur kurzes Druckfeedback. In der Demo kannst du Schalter lokal ausprobieren.
 
+Im aktuellen Quellstand fasst **Hauptstrom** die [neun Stromgruppen des Spiels](https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/api/sc-game-telemetry-v1/messages/vehiclepowerstate/) zusammen. **Ein** bedeutet, dass alle neun als eingeschaltet gemeldet sind. **Aus** bedeutet, dass alle neun ausgeschaltet gemeldet sind. Bei unterschiedlichen Meldungen steht dort **Gemischt**, etwa wenn nur der Waffenstrom aus ist. Fehlen die Stromdaten, bleibt der Zustand unbekannt. Das Windows-Paket 0.5.2 zeigt bei gemischten Zuständen noch **Aus**.
+
 In SIM zeigen die Schiffsprofile die Warnungen für Energie, Kühlung, Nähe und Raketen, sofern sie im Telemetriestrom enthalten sind. Orange und Rot geben die vom Spiel gemeldete Warnstufe wieder. Im Anzugprofil warnen die Leuchten bei höchstens 20 % Blutsauerstoff, Gesundheit oder Flüssigkeit. Diese Schwelle setzt BridgeOS.
 
 ![Eigenes Anzugprofil mit Puls, Helm und Vitalwerten](Anzug.png)
